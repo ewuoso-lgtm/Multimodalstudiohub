@@ -3081,6 +3081,55 @@ def main():
             unsafe_allow_html=True,
         )
 
+        st.markdown(
+            """
+            <style>
+            /* Content cards stay softly lit in dark mode so long titles and descriptions
+               keep ink-dark text; surrounding page chrome and filter controls stay dark. */
+            html body #root .stApp [class*="st-key-card_"],
+            html body #root .stApp [class*="st-key-card_"]::before,
+            html body #root .stApp [class*="st-key-card_"] > div,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stVerticalBlockBorderWrapper"],
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stVerticalBlockBorderWrapper"]::before,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stExpander"],
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stExpander"] details,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stExpander"] summary,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stExpander"] details > div {
+              background: #F2EEF7 !important;
+              background-color: #F2EEF7 !important;
+              border-color: #C7BBD7 !important;
+            }
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stMarkdownContainer"] p,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stMarkdownContainer"] li,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stMarkdownContainer"] strong,
+            html body #root .stApp [class*="st-key-card_"] h3,
+            html body #root .stApp [class*="st-key-card_"] h4,
+            html body #root .stApp [class*="st-key-card_"] h5,
+            html body #root .stApp [class*="st-key-card_"] h6,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stWidgetLabel"] p,
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stCaptionContainer"] {
+              color: #211A2E !important;
+            }
+            html body #root .stApp [class*="st-key-card_"] h3,
+            html body #root .stApp [class*="st-key-card_"] h4,
+            html body #root .stApp [class*="st-key-card_"] h5,
+            html body #root .stApp [class*="st-key-card_"] h6 {
+              color: #2D1E4F !important;
+            }
+            html body #root .stApp [class*="st-key-card_"] [data-testid="stMarkdownContainer"] a {
+              color: #315B8A !important;
+              text-decoration: underline !important;
+            }
+            /* Colored badges and dark pills remain legible inside the light card surface. */
+            html body #root .stApp [class*="st-key-card_"] .badge,
+            html body #root .stApp [class*="st-key-card_"] .pill {
+              color: #FFFFFF !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
     # Show a brief click ring across the Streamlit app.
     components.html(
         """
