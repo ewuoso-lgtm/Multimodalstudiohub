@@ -2391,8 +2391,17 @@ def main():
             st.markdown(
                 """
                 <style>
-                :root {
+                /* Match Streamlit's own theme tokens to the user-selected dark appearance. */
+                :root, html, body, #root, .stApp, [data-testid="stAppViewContainer"] {
                   color-scheme: dark;
+                  --background-color: #17151C !important;
+                  --secondary-background-color: #26232D !important;
+                  --text-color: #FFFFFF !important;
+                  --primary-color: #FF6B5B !important;
+                  --st-background-color: #17151C !important;
+                  --st-secondary-background-color: #26232D !important;
+                  --st-text-color: #FFFFFF !important;
+                  --st-primary-color: #FF6B5B !important;
                   --plum: #F2ECF8;
                   --plum-soft: #D8CBEA;
                   --lavender: #26232D;
