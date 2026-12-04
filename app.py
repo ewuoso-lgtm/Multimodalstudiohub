@@ -2518,6 +2518,64 @@ def main():
                   background: #26232D !important;
                   color: #FFFFFF !important;
                 }
+                /* Darken Streamlit's built-in notice, expander, and bordered panel surfaces. */
+                .stApp [data-testid="stAlert"] {
+                  background: #20312F !important;
+                  border-color: #3D6861 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stExpander"] details,
+                .stApp [data-testid="stExpander"] details > summary,
+                .stApp [data-testid="stExpander"] details > div,
+                .stApp [data-testid="stVerticalBlockBorderWrapper"],
+                .stApp [class*="st-key-panel_"],
+                .stApp [class*="st-key-card_"],
+                .stApp [class*="st-key-panel_"] [data-testid="stVerticalBlockBorderWrapper"],
+                .stApp [class*="st-key-card_"] [data-testid="stVerticalBlockBorderWrapper"] {
+                  background-color: #26232D !important;
+                  border-color: #494354 !important;
+                }
+                .stApp [data-testid="stExpander"] details > summary *,
+                .stApp [data-testid="stExpander"] details > div * {
+                  color: #FFFFFF !important;
+                }
+                /* Streamlit radio labels and their nested wrappers use separate light surfaces. */
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label > div > div,
+                .stApp [data-testid="stRadio"] [role="radio"] {
+                  background: #302B3A !important;
+                  border-color: #5A5267 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stRadio"] [role="radio"][aria-checked="true"],
+                .stApp [data-testid="stRadio"] label:has(input:checked),
+                .stApp [data-testid="stRadio"] label:has(input:checked) > div,
+                .stApp [data-testid="stRadio"] label:has(input:checked) > div > div {
+                  background: #493D58 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stRadio"] [role="radio"] *,
+                .stApp [data-testid="stRadio"] label:has(input:checked) * {
+                  color: #FFFFFF !important;
+                }
+                .stApp table, .stApp th, .stApp td {
+                  background: #26232D !important;
+                  border-color: #494354 !important;
+                  color: #FFFFFF !important;
+                }
+                /* Preserve a clear coral identity with readable white button labels. */
+                .stApp button:not([data-testid="stBaseButton-primary"]) {
+                  background: #302B3A !important;
+                  border-color: #A89AB9 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stBaseButton-primary"],
+                .stApp [data-testid="stBaseButton-primary"]:hover {
+                  background: #963A33 !important;
+                  border-color: #FF8274 !important;
+                  color: #FFFFFF !important;
+                }
                 </style>
                 """,
                 unsafe_allow_html=True,
