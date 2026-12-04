@@ -2476,6 +2476,15 @@ def main():
                   border-color: #5A5267 !important;
                   color: #F4F0FA !important;
                 }
+                /* Force every app text element to white in dark mode. */
+                .stApp * {
+                  color: #FFFFFF !important;
+                }
+                .stApp input::placeholder,
+                .stApp textarea::placeholder {
+                  color: #FFFFFF !important;
+                  opacity: 0.8;
+                }
                 </style>
                 """,
                 unsafe_allow_html=True,
