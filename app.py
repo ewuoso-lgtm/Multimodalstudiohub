@@ -1991,15 +1991,14 @@ def page_lessons():
     """, unsafe_allow_html=True)
     _, lesson_projects_col, _ = st.columns([1, 6, 1])
     with lesson_projects_col:
-        planning_button_col, activities_button_col = st.columns(2, vertical_alignment="center")
-        planning_button_col.button(
+        st.button(
             "Watch: Planning Lessons & Multimodal Projects",
             key="lesson_planning_projects",
             type="secondary",
             use_container_width=True,
             help="A video will be added here.",
         )
-        activities_button_col.button(
+        st.button(
             "Watch: Lesson Activities & Multimodal Projects",
             key="lesson_activities_projects",
             type="secondary",
