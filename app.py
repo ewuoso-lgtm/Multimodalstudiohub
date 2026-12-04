@@ -2306,11 +2306,11 @@ def time_based_greeting():
     hour = datetime.now(ZoneInfo("America/Chicago")).hour
 
     if 5 <= hour < 12:
-        return "Good morning"
+        return "Good morning 🌤️"
     if 12 <= hour < 17:
-        return "Good afternoon"
+        return "Good afternoon 🌅"
     # Keep the evening greeting for all late-day and overnight hours.
-    return "Good evening"
+    return "Good evening 🌃"
 
 
 def set_tutorial_visibility(state_key, is_visible):
