@@ -2630,6 +2630,76 @@ def main():
                   border-color: #A89AB9 !important;
                   color: #FFFFFF !important;
                 }
+                /* Streamlit's bordered containers paint their surface on a pseudo-element. */
+                .stApp [data-testid="stVerticalBlockBorderWrapper"]::before,
+                .stApp [data-testid="stVerticalBlockBorderWrapper"]::after,
+                .stApp [class*="st-key-panel_"]::before,
+                .stApp [class*="st-key-card_"]::before,
+                .stApp .st-key-top_nav_panel::before,
+                .stApp .st-key-top_nav_panel [data-testid="stExpander"]::before,
+                .stApp [data-testid="stExpander"] details,
+                .stApp [data-testid="stExpander"] summary {
+                  background-color: #26232D !important;
+                  border-color: #494354 !important;
+                }
+                .stApp [data-testid="stAlert"],
+                .stApp [data-testid="stAlert"] > div,
+                .stApp [data-testid="stAlert"] > div > div {
+                  background-color: #20312F !important;
+                  border-color: #3D6861 !important;
+                  color: #FFFFFF !important;
+                }
+                /* Radio options use Base Web surfaces inside labels. This also styles the top page picker. */
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label > div > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] [data-baseweb="radio"],
+                .stApp [data-testid="stRadio"] [role="radiogroup"] [data-baseweb="radio"] > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] [data-baseweb="radio"] > div > div {
+                  background: #302B3A !important;
+                  background-color: #302B3A !important;
+                  border-color: #5A5267 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked),
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] [data-baseweb="radio"]:has(input:checked) > div {
+                  background: #493D58 !important;
+                  background-color: #493D58 !important;
+                  border-color: #FF8274 !important;
+                }
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label *,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] [data-baseweb="radio"] * {
+                  color: #FFFFFF !important;
+                }
+                /* Set the actual clickable button and its inner label surface. */
+                .stApp [data-testid="stButton"] > button,
+                .stApp [data-testid="stDownloadButton"] > button,
+                .stApp [data-testid="stLinkButton"] > a {
+                  background: #302B3A !important;
+                  background-color: #302B3A !important;
+                  border: 1px solid #A89AB9 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stButton"] > button *,
+                .stApp [data-testid="stDownloadButton"] > button *,
+                .stApp [data-testid="stLinkButton"] > a * {
+                  background-color: transparent !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stButton"] > button[kind="primary"],
+                .stApp [data-testid="stDownloadButton"] > button[kind="primary"] {
+                  background: #963A33 !important;
+                  border-color: #FF8274 !important;
+                }
+                /* Keep filter controls dark, including their nested input/select wrappers. */
+                .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="input"],
+                .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] > div,
+                .stApp [data-testid="stVerticalBlockBorderWrapper"] textarea {
+                  background: #1F1C26 !important;
+                  border-color: #5A5267 !important;
+                  color: #FFFFFF !important;
+                }
                 </style>
                 """,
                 unsafe_allow_html=True,
