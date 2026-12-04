@@ -1965,21 +1965,23 @@ def page_lessons():
       justify-content: center;
       width: 100%;
     }
-    .st-key-lesson_activities_projects button {
-      min-height: 3.25rem;
-      width: auto;
-      padding: 0.65rem 1.4rem;
+    .st-key-lesson_activities_projects button,
+    .st-key-lesson_planning_projects button {
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 3.5rem;
+      padding: 0.6rem 0.75rem;
       border-radius: 999px !important;
-      font-size: 1.25rem;
+      font-size: 1rem;
       font-weight: 700;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: center;
     }
     .st-key-lesson_planning_projects button {
-      min-height: 3.25rem;
-      width: auto;
-      padding: 0.65rem 1.4rem;
-      border-radius: 999px !important;
-      font-size: 1.25rem;
-      font-weight: 700;
       animation: msh-tutor-buddy-glow 1.8s ease-in-out infinite;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1994,14 +1996,14 @@ def page_lessons():
             "Watch: Planning Lessons & Multimodal Projects",
             key="lesson_planning_projects",
             type="secondary",
-            use_container_width=False,
+            use_container_width=True,
             help="A video will be added here.",
         )
         activities_button_col.button(
             "Watch: Lesson Activities & Multimodal Projects",
             key="lesson_activities_projects",
             type="secondary",
-            use_container_width=False,
+            use_container_width=True,
             help="A video will be added here.",
         )
 
