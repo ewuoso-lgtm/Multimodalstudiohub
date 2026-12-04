@@ -2717,7 +2717,7 @@ def main():
                   border-color: #FF8274 !important;
                   color: #FFFFFF !important;
                 }
-                html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper],
+                html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper"],
                 html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper"]::before,
                 html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper"] > div,
                 html body #root div.stApp div[class*="st-key-panel_"],
