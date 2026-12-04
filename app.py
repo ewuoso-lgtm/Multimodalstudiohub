@@ -3130,6 +3130,48 @@ def main():
             unsafe_allow_html=True,
         )
 
+        st.markdown(
+            """
+            <style>
+            /* Resource cards are identifiable by their .res-title heading. Give each
+               card a light ink-on-paper surface so the universal dark-mode text rule
+               cannot wash out long titles and descriptions. */
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title),
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title)::before,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) > div,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stExpander"],
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stExpander"] details,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stExpander"] summary,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stExpander"] details > div {
+              background: #F2EEF7 !important;
+              background-color: #F2EEF7 !important;
+              border-color: #C7BBD7 !important;
+            }
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stMarkdownContainer"] p,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stMarkdownContainer"] li,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stMarkdownContainer"] strong,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h3,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h4,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h5,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h6,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stCaptionContainer"] {
+              color: #211A2E !important;
+            }
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h3,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h4,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h5,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) h6 {
+              color: #2D1E4F !important;
+            }
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]:has(h3.res-title) [data-testid="stMarkdownContainer"] a {
+              color: #315B8A !important;
+              text-decoration: underline !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
     # Show a brief click ring across the Streamlit app.
     components.html(
         """
