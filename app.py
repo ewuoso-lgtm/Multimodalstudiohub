@@ -2309,9 +2309,8 @@ def time_based_greeting():
         return "Good morning"
     if 12 <= hour < 17:
         return "Good afternoon"
-    if 17 <= hour < 21:
-        return "Good evening"
-    return "Good night"
+    # Keep the evening greeting for all late-day and overnight hours.
+    return "Good evening"
 
 
 def set_tutorial_visibility(state_key, is_visible):
