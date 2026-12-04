@@ -2381,6 +2381,105 @@ def main():
 
     with st.sidebar:
         st.markdown('<div class="sidebar-section-heading">Reading preferences</div>', unsafe_allow_html=True)
+        appearance_mode = st.radio(
+            "Appearance",
+            ["Light", "Dark"],
+            horizontal=True,
+            key="appearance_mode",
+        )
+        if appearance_mode == "Dark":
+            st.markdown(
+                """
+                <style>
+                :root {
+                  color-scheme: dark;
+                  --plum: #F2ECF8;
+                  --plum-soft: #D8CBEA;
+                  --lavender: #26232D;
+                  --ink: #F4F0FA;
+                  --muted: #C9C1D3;
+                  --line: #494354;
+                }
+                .stApp {
+                  background: #17151C !important;
+                  color: #F4F0FA !important;
+                }
+                [data-testid="stMain"], [data-testid="stMainBlockContainer"] {
+                  background: transparent !important;
+                  color: #F4F0FA !important;
+                }
+                [data-testid="stSidebar"] {
+                  background: #201D28 !important;
+                  border-color: #494354 !important;
+                  color: #F4F0FA !important;
+                }
+                .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5,
+                [data-testid="stMarkdownContainer"] p,
+                [data-testid="stMarkdownContainer"] li,
+                [data-testid="stWidgetLabel"] p,
+                [data-testid="stCaptionContainer"],
+                [data-testid="stRadio"] label p,
+                [data-testid="stCheckbox"] label p {
+                  color: #F4F0FA !important;
+                }
+                [class*="st-key-card_"], [class*="st-key-panel_"],
+                .st-key-top_nav_panel, [data-testid="stExpander"] {
+                  background: #26232D !important;
+                  border-color: #494354 !important;
+                  color: #F4F0FA !important;
+                }
+                [data-baseweb="input"], [data-baseweb="select"] > div,
+                [data-baseweb="textarea"], .stApp input, .stApp textarea {
+                  background: #1F1C26 !important;
+                  color: #F4F0FA !important;
+                  border-color: #5A5267 !important;
+                }
+                [data-baseweb="select"] *, [data-baseweb="input"] *,
+                [data-baseweb="textarea"] * {
+                  color: #F4F0FA !important;
+                }
+                [data-testid="stBaseButton-secondary"],
+                [data-testid="stBaseButton-secondary"] p,
+                [data-testid^="stBaseLinkButton"],
+                [data-testid^="stBaseLinkButton"] p {
+                  background: #302B3A !important;
+                  border-color: #A89AB9 !important;
+                  color: #F4F0FA !important;
+                }
+                [data-testid="stBaseButton-primary"],
+                [data-testid="stBaseButton-primary"] p {
+                  background: #FF6B5B !important;
+                  border-color: #FF6B5B !important;
+                  color: #1E1533 !important;
+                }
+                [data-testid="stSidebar"] .st-key-sidebar_brand {
+                  background: #2B2635 !important;
+                  border-color: #494354 !important;
+                }
+                [data-testid="stSidebar"] .st-key-sidebar_brand .brand,
+                [data-testid="stSidebar"] .st-key-sidebar_brand .tagline,
+                .sidebar-section-heading {
+                  color: #F4F0FA !important;
+                }
+                .notice {
+                  background: #302530 !important;
+                  border-color: #69444C !important;
+                  color: #F4F0FA !important;
+                }
+                .notice.success {
+                  background: #20312F !important;
+                  border-color: #3D6861 !important;
+                  color: #F4F0FA !important;
+                }
+                .pill {
+                  background: #302B3A !important;
+                  border-color: #5A5267 !important;
+                  color: #F4F0FA !important;
+                }
+                </style>
+                """,
+                unsafe_allow_html=True,
+            )
         st.slider(
             "Adjust text size (px)",
             min_value=14,
