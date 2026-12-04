@@ -2988,6 +2988,99 @@ def main():
             unsafe_allow_html=True,
         )
 
+        st.markdown(
+            """
+            <style>
+            /* Final dark-mode pass: target the painted Streamlit 1.68 surfaces. */
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"],
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]::before,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"]::after,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"] > div,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"] > div::before,
+            html body #root .stApp [class*="st-key-panel_"],
+            html body #root .stApp [class*="st-key-panel_"]::before,
+            html body #root .stApp [class*="st-key-panel_"] > div,
+            html body #root .stApp .st-key-top_nav_panel,
+            html body #root .stApp .st-key-top_nav_panel [data-testid="stExpander"],
+            html body #root .stApp .st-key-top_nav_panel [data-testid="stExpander"] details,
+            html body #root .stApp .st-key-top_nav_panel [data-testid="stExpander"] summary {
+              background: #26232D !important;
+              background-color: #26232D !important;
+              border-color: #5A5267 !important;
+            }
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"] *,
+            html body #root .stApp [class*="st-key-panel_"] *,
+            html body #root .stApp .st-key-top_nav_panel * {
+              color: #FFFFFF !important;
+            }
+            /* The button's data-testid is on the button itself in this Streamlit build. */
+            html body #root .stApp button[data-testid^="stBaseButton"],
+            html body #root .stApp [data-testid="stButton"] > button,
+            html body #root .stApp [data-testid="stDownloadButton"] > button,
+            html body #root .stApp [data-testid="stLinkButton"] > a,
+            html body #root .stApp [data-testid^="stBaseLinkButton"] {
+              background: #302B3A !important;
+              background-color: #302B3A !important;
+              border: 1px solid #A89AB9 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp button[data-testid^="stBaseButton"] *,
+            html body #root .stApp [data-testid="stButton"] > button *,
+            html body #root .stApp [data-testid="stDownloadButton"] > button *,
+            html body #root .stApp [data-testid="stLinkButton"] > a *,
+            html body #root .stApp [data-testid^="stBaseLinkButton"] * {
+              background: transparent !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp button[data-testid="stBaseButton-primary"],
+            html body #root .stApp button[data-testid="stBaseButton-primary"] * {
+              background: #FF6B5B !important;
+              border-color: #FF8274 !important;
+              color: #1E1533 !important;
+            }
+            /* Dark select, multiselect, and text-input wrappers inside filter panels. */
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="select"] > div,
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="input"],
+            html body #root .stApp [data-testid="stVerticalBlockBorderWrapper"] [data-baseweb="textarea"],
+            html body #root .stApp [class*="st-key-panel_"] [data-baseweb="select"] > div,
+            html body #root .stApp [class*="st-key-panel_"] [data-baseweb="input"],
+            html body #root .stApp [class*="st-key-panel_"] [data-baseweb="textarea"] {
+              background: #1F1C26 !important;
+              background-color: #1F1C26 !important;
+              border-color: #6A6078 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stRadioOption"],
+            html body #root .stApp [data-testid="stRadioOption"] *,
+            html body #root .stApp [data-testid="stRadioOption"]::before,
+            html body #root .stApp [data-testid="stRadioOption"]::after {
+              background: #302B3A !important;
+              background-color: #302B3A !important;
+              border-color: #5A5267 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stRadioOption"]:has([aria-checked="true"]),
+            html body #root .stApp [data-testid="stRadioOption"][aria-checked="true"],
+            html body #root .stApp [data-testid="stRadioOption"]:has([aria-checked="true"]) * {
+              background: #493D58 !important;
+              background-color: #493D58 !important;
+              border-color: #FF8274 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stAlertContainer"] {
+              background: #20312F !important;
+              background-color: #20312F !important;
+              border-color: #3D6861 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stAlertContainer"] * {
+              color: #FFFFFF !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
     # Show a brief click ring across the Streamlit app.
     components.html(
         """
