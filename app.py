@@ -2842,8 +2842,76 @@ def main():
     PAGES[st.session_state["nav"]]()
     render_copyright_footer()
 
-    # Apply final dark-mode component surfaces after Streamlit has rendered the page widgets.
+    # Apply Streamlit 1.68 widget surfaces after page rendering. Radio options are
+    # rendered as stRadioOption, and success notices use stAlertContainer.
     if st.session_state.get("appearance_mode") == "Dark":
+        st.markdown(
+            """
+            <style>
+            html body #root .stApp [data-testid="stRadioOption"],
+            html body #root .stApp [data-testid="stRadioOption"] *,
+            html body #root .stApp [data-testid="stRadioOption"]::before,
+            html body #root .stApp [data-testid="stRadioOption"]::after {
+              background-color: #302B3A !important;
+              border-color: #5A5267 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stRadioOption"][aria-checked="true"],
+            html body #root .stApp [data-testid="stRadioOption"]:has([aria-checked="true"]),
+            html body #root .stApp [data-testid="stRadioOption"][aria-checked="true"] *,
+            html body #root .stApp [data-testid="stRadioOption"]:has([aria-checked="true"]) * {
+              background-color: #493D58 !important;
+              border-color: #FF8274 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stRadioGroup"] {
+              background: #26232D !important;
+            }
+            html body #root .stApp [data-testid="stAlertContainer"] {
+              background-color: #20312F !important;
+              border-color: #3D6861 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stAlertContainer"] * {
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [class*="st-key-panel_"],
+            html body #root .stApp [class*="st-key-panel_"]::before,
+            html body #root .stApp [class*="st-key-panel_"] > div,
+            html body #root .stApp [class*="st-key-panel_"] .stVerticalBlock,
+            html body #root .stApp [class*="st-key-card_"],
+            html body #root .stApp [class*="st-key-card_"]::before,
+            html body #root .stApp [class*="st-key-card_"] .stVerticalBlock,
+            html body #root .stApp .st-key-top_nav_panel,
+            html body #root .stApp .st-key-top_nav_panel [data-testid="stExpander"] details,
+            html body #root .stApp .st-key-top_nav_panel [data-testid="stExpander"] summary {
+              background-color: #26232D !important;
+              border-color: #494354 !important;
+            }
+            html body #root .stApp [data-testid="stButton"] button,
+            html body #root .stApp [data-testid="stDownloadButton"] button,
+            html body #root .stApp [data-testid="stLinkButton"] a {
+              background-color: #302B3A !important;
+              border-color: #A89AB9 !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stButton"] button *,
+            html body #root .stApp [data-testid="stDownloadButton"] button *,
+            html body #root .stApp [data-testid="stLinkButton"] a * {
+              background: transparent !important;
+              color: #FFFFFF !important;
+            }
+            html body #root .stApp [data-testid="stButton"] button[kind="primary"],
+            html body #root .stApp [data-testid="stButton"] button[kind="primary"] * {
+              background-color: #963A33 !important;
+              border-color: #FF8274 !important;
+              color: #FFFFFF !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
         st.markdown(
             """
             <style>
