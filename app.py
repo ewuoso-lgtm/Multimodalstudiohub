@@ -15,6 +15,10 @@ File layout (top to bottom):
 
 import base64
 import html
+import json
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from urllib.error import URLError
 import io
 import re
 import time
@@ -114,6 +118,20 @@ h1, h2, h3, h4, h5 { font-family: 'Fraunces', Georgia, serif !important; color: 
     background-image: linear-gradient(rgba(22,33,62,.86), rgba(22,33,62,.80)), url("https://raw.githubusercontent.com/ewuoso-lgtm/Multimodalresourcehub/main/assets/welcome-msh-hero.jpg");
     background-position: center; min-height: 250px; padding: 24px;
   }
+}
+
+/* Signed-in greeting with weather and Central Time details */
+.greeting-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 24px;
+  flex-wrap: wrap; margin: 0 0 var(--s4); padding: 14px 18px;
+  border-radius: 12px; border: 1px solid #B5E4DF;
+  background: #E8F7F5; color: #1E1533; line-height: 1.4;
+}
+.greeting-title { font-size: 1.08rem; color: #1E1533; }
+.greeting-details { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; color: #2D1E4F; font-size: .92rem; }
+@media (max-width: 760px) {
+  .greeting-bar { align-items: flex-start; flex-direction: column; }
+  .greeting-details { gap: 4px 12px; }
 }
 
 /* Shared copyright footer */
@@ -2302,6 +2320,63 @@ def show_welcome_splash():
     render_copyright_footer()
 
 
+WEATHER_CITY = "Chicago"  # Change this to the city you want shown beside the greeting.
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def fetch_temperature_fahrenheit(city, api_key):
+    """Fetch the current temperature from OpenWeather, cached for ten minutes."""
+    query = urlencode({"q": f"{city},US", "appid": api_key, "units": "imperial"})
+    url = f"https://api.openweathermap.org/data/2.5/weather?{query}"
+    try:
+        with urlopen(url, timeout=5) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        return round(float(payload["main"]["temp"]))
+    except (URLError, TimeoutError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def greeting_weather_bar(user_name):
+    """Show the greeting, current Central Time details, city, and Fahrenheit weather."""
+    now = datetime.now(ZoneInfo("America/Chicago"))
+    hour = now.hour
+    if 5 <= hour < 12:
+        greeting = "Good morning 🌤️"
+    elif 12 <= hour < 17:
+        greeting = "Good afternoon 🌅"
+    else:
+        greeting = "Good evening 🌃"
+
+    try:
+        api_key = st.secrets["OPENWEATHER_API_KEY"].strip()
+    except Exception:
+        # Secrets are optional until the owner adds the weather API key.
+        api_key = ""
+
+    if api_key:
+        temperature = fetch_temperature_fahrenheit(WEATHER_CITY, api_key)
+        weather = f"{temperature}°F" if temperature is not None else "Weather unavailable"
+    else:
+        weather = "Weather setup pending"
+
+    time_label = now.strftime("%I:%M %p").lstrip("0")
+    date_label = f"{now.strftime('%A, %B')} {now.day}, {now.year}"
+    safe_name = html.escape(str(user_name))
+    st.markdown(
+        f"""
+        <div class="greeting-bar">
+          <strong class="greeting-title">{greeting}, {safe_name}!</strong>
+          <div class="greeting-details">
+            <span>{WEATHER_CITY} · {weather}</span>
+            <span>{time_label}</span>
+            <span>{date_label}</span>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def time_based_greeting():
     """Return a greeting based on the current time in Central Time."""
     hour = datetime.now(ZoneInfo("America/Chicago")).hour
@@ -2375,8 +2450,8 @@ def main():
     user = auth.require_login()
     user_name = user.get("display_name") or user.get("username") or "there"
 
-    # Keep the time-based greeting visible at the top of signed-in pages.
-    st.success(f"{time_based_greeting()}, {html.escape(user_name)}!")
+    # Keep the greeting and Central Time weather details beside each other on every page.
+    greeting_weather_bar(user_name)
 
     projects.redeem_pending_share(user)
 
@@ -2494,6 +2569,14 @@ def main():
                 .stApp textarea::placeholder {
                   color: #FFFFFF !important;
                   opacity: 0.8;
+                }
+                .stApp .greeting-bar,
+                .stApp .greeting-bar .greeting-title,
+                .stApp .greeting-bar .greeting-details,
+                .stApp .greeting-bar .greeting-details span {
+                  background: #20312F !important;
+                  border-color: #3D6861 !important;
+                  color: #F4F0FA !important;
                 }
                 /* Keep every button surface dark enough for white labels. */
                 .stApp button:not([data-testid="stBaseButton-primary"]) {
