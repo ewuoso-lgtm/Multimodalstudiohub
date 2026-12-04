@@ -2700,6 +2700,50 @@ def main():
                   border-color: #5A5267 !important;
                   color: #FFFFFF !important;
                 }
+                /* High-specificity overrides for Streamlit's generated component styles. */
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label,
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label *,
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label::before,
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label::after {
+                  background-color: #302B3A !important;
+                  border-color: #5A5267 !important;
+                  color: #FFFFFF !important;
+                }
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked),
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) *,
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked)::before,
+                html body #root div.stApp div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked)::after {
+                  background-color: #493D58 !important;
+                  border-color: #FF8274 !important;
+                  color: #FFFFFF !important;
+                }
+                html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper],
+                html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper"]::before,
+                html body #root div.stApp div[data-testid="stVerticalBlockBorderWrapper"] > div,
+                html body #root div.stApp div[class*="st-key-panel_"],
+                html body #root div.stApp div[class*="st-key-card_"],
+                html body #root div.stApp div.st-key-top_nav_panel,
+                html body #root div.stApp div.st-key-top_nav_panel [data-testid="stExpander"],
+                html body #root div.stApp div.st-key-top_nav_panel [data-testid="stExpander"] summary {
+                  background-color: #26232D !important;
+                  border-color: #494354 !important;
+                }
+                html body #root div.stApp div[data-testid="stButton"] > button,
+                html body #root div.stApp div[data-testid="stDownloadButton"] > button,
+                html body #root div.stApp div[data-testid="stLinkButton"] > a,
+                html body #root div.stApp div[data-testid="stButton"] > button *,
+                html body #root div.stApp div[data-testid="stDownloadButton"] > button *,
+                html body #root div.stApp div[data-testid="stLinkButton"] > a * {
+                  background-color: #302B3A !important;
+                  border-color: #A89AB9 !important;
+                  color: #FFFFFF !important;
+                }
+                html body #root div.stApp div[data-testid="stButton"] > button[kind="primary"],
+                html body #root div.stApp div[data-testid="stButton"] > button[kind="primary"] * {
+                  background-color: #963A33 !important;
+                  border-color: #FF8274 !important;
+                  color: #FFFFFF !important;
+                }
                 </style>
                 """,
                 unsafe_allow_html=True,
