@@ -2485,6 +2485,39 @@ def main():
                   color: #FFFFFF !important;
                   opacity: 0.8;
                 }
+                /* Keep every button surface dark enough for white labels. */
+                .stApp button:not([data-testid="stBaseButton-primary"]) {
+                  background: #302B3A !important;
+                  border-color: #A89AB9 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp button:not([data-testid="stBaseButton-primary"]):hover {
+                  background: #40394B !important;
+                }
+                .stApp [data-testid="stBaseButton-primary"],
+                .stApp [data-testid="stBaseButton-primary"]:hover {
+                  background: #963A33 !important;
+                  border-color: #FF8274 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stBaseButton-primary"] p {
+                  color: #FFFFFF !important;
+                }
+                /* Selected radio labels were using the light plum heading color. */
+                .stApp [data-testid="stRadio"] label {
+                  background: transparent !important;
+                }
+                .stApp [data-testid="stRadio"] label:has(input:checked) {
+                  background: #493D58 !important;
+                }
+                .stApp [data-testid="stRadio"] label:has(input:checked) p {
+                  color: #FFFFFF !important;
+                }
+                [data-baseweb="popover"], [data-baseweb="menu"],
+                [role="listbox"], [role="option"] {
+                  background: #26232D !important;
+                  color: #FFFFFF !important;
+                }
                 </style>
                 """,
                 unsafe_allow_html=True,
