@@ -2576,6 +2576,60 @@ def main():
                   border-color: #FF8274 !important;
                   color: #FFFFFF !important;
                 }
+                /* Contrast repair: Streamlit uses nested surfaces for alerts, widgets, and bordered blocks. */
+                .stApp [data-testid="stAlert"],
+                .stApp [data-testid="stAlert"] > div,
+                .stApp [data-testid="stAlert"] [data-testid],
+                .stApp [data-testid="stVerticalBlockBorderWrapper"],
+                .stApp [data-testid="stVerticalBlockBorderWrapper"] > div,
+                .stApp [data-testid="stVerticalBlockBorderWrapper"] > div > div,
+                .stApp .st-key-panel_, .stApp [class*="st-key-panel_"],
+                .stApp [class*="st-key-card_"],
+                .stApp .st-key-top_nav_panel,
+                .stApp .st-key-top_nav_panel [data-testid="stExpander"],
+                .stApp .st-key-top_nav_panel [data-testid="stExpander"] details,
+                .stApp .st-key-top_nav_panel [data-testid="stExpander"] summary {
+                  background-color: #26232D !important;
+                  border-color: #494354 !important;
+                }
+                .stApp [data-testid="stAlert"] *,
+                .stApp [data-testid="stVerticalBlockBorderWrapper"] *,
+                .stApp [class*="st-key-panel_"] *,
+                .stApp [class*="st-key-card_"],
+                .stApp .st-key-top_nav_panel * {
+                  color: #FFFFFF !important;
+                }
+                /* Horizontal page navigation and other radio choices. */
+                .stApp [data-testid="stRadio"] [role="radiogroup"] > label,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] > label > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] > label > div > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label > div > div {
+                  background-color: #302B3A !important;
+                  border-color: #5A5267 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked),
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div > div {
+                  background-color: #493D58 !important;
+                  border-color: #FF8274 !important;
+                  color: #FFFFFF !important;
+                }
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label p,
+                .stApp [data-testid="stRadio"] [role="radiogroup"] label span {
+                  color: #FFFFFF !important;
+                }
+                /* Give secondary actions a dark surface, including generated link buttons. */
+                .stApp [data-testid="stBaseButton-secondary"],
+                .stApp [data-testid^="stBaseLinkButton"],
+                .stApp [data-testid="stBaseButton-secondary"] *,
+                .stApp [data-testid^="stBaseLinkButton"] * {
+                  background-color: #302B3A !important;
+                  border-color: #A89AB9 !important;
+                  color: #FFFFFF !important;
+                }
                 </style>
                 """,
                 unsafe_allow_html=True,
