@@ -2300,7 +2300,7 @@ def show_welcome_splash():
     left, begin_col, learn_col, right = st.columns([1, 1.35, 1.35, 1])
 
     if begin_col.button(
-        "Returning? Log in Here",
+        "Returning? Sign in",
         key="welcome_begin",
         type="primary",
         use_container_width=True,
@@ -2310,7 +2310,7 @@ def show_welcome_splash():
         st.rerun()
 
     if learn_col.button(
-        "New? Sign Up Here",
+        "New Join Now",
         key="welcome_learn_more",
         use_container_width=True,
     ):
