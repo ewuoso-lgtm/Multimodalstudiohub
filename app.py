@@ -2594,7 +2594,7 @@ def main():
 
     # Guests can browse About only. Other visitors must sign in before entering the Hub.
     if guest_mode:
-        user = None
+        user = {"role": "guest"}
         if st.session_state.get("nav") != "About":
             st.session_state["guest_requested_page"] = st.session_state.get("nav")
             st.session_state["nav"] = "About"
@@ -3021,44 +3021,45 @@ def main():
             on_change=sync_sidebar_navigation,
         )
 
-        st.divider()
-        st.markdown('<div class="sidebar-section-heading">Tutorial</div>', unsafe_allow_html=True)
-        st.caption("New here? Watch the tutorial.")
-        if user.get("role") == "student":
-            video_is_visible = st.session_state.get("show_student_tutorial_video", False)
-            st.button(
-                "Hide Tutorial" if video_is_visible else "Show Tutorial",
-                key="student_tutorial_video",
-                on_click=set_tutorial_visibility,
-                args=("show_student_tutorial_video", not video_is_visible),
-                use_container_width=True,
-            )
-        elif user.get("role") == "instructor":
-            video_is_visible = st.session_state.get("show_instructor_tutorial_video", False)
-            st.button(
-                "Hide Tutorial" if video_is_visible else "Show Tutorial",
-                key="instructor_tutorial_video",
-                on_click=set_tutorial_visibility,
-                args=("show_instructor_tutorial_video", not video_is_visible),
-                use_container_width=True,
-            )
+        if not guest_mode:
+            st.divider()
+            st.markdown('<div class="sidebar-section-heading">Tutorial</div>', unsafe_allow_html=True)
+            st.caption("New here? Watch the tutorial.")
+            if user.get("role") == "student":
+                video_is_visible = st.session_state.get("show_student_tutorial_video", False)
+                st.button(
+                    "Hide Tutorial" if video_is_visible else "Show Tutorial",
+                    key="student_tutorial_video",
+                    on_click=set_tutorial_visibility,
+                    args=("show_student_tutorial_video", not video_is_visible),
+                    use_container_width=True,
+                )
+            elif user.get("role") == "instructor":
+                video_is_visible = st.session_state.get("show_instructor_tutorial_video", False)
+                st.button(
+                    "Hide Tutorial" if video_is_visible else "Show Tutorial",
+                    key="instructor_tutorial_video",
+                    on_click=set_tutorial_visibility,
+                    args=("show_instructor_tutorial_video", not video_is_visible),
+                    use_container_width=True,
+                )
+    
+            if user.get("role") in {"student", "instructor"}:
+                st.button(
+                    "Watch: How to Use the Multimodal Tutor Buddy",
+                    key="tutor_buddy_tutorial_video",
+                    use_container_width=True,
+                    help="A video will be added here.",
+                )
+    
+            st.divider()
+            auth.render_account_sidebar(user)  # profile, role, replay tutorial, and log out
 
-        if user.get("role") in {"student", "instructor"}:
-            st.button(
-                "Watch: How to Use the Multimodal Tutor Buddy",
-                key="tutor_buddy_tutorial_video",
-                use_container_width=True,
-                help="A video will be added here.",
-            )
-
-        st.divider()
-        auth.render_account_sidebar(user)  # profile, role, replay tutorial, and log out
-
-    if user.get("role") == "student" and st.session_state.get("show_student_tutorial_video", False):
+    if not guest_mode and user.get("role") == "student" and st.session_state.get("show_student_tutorial_video", False):
         _, video_col, _ = st.columns([0.5, 3, 0.5])
         with video_col:
             st.video("https://www.youtube.com/watch?v=6etcFarw_mc")
-    elif user.get("role") == "instructor" and st.session_state.get("show_instructor_tutorial_video", False):
+    elif not guest_mode and user.get("role") == "instructor" and st.session_state.get("show_instructor_tutorial_video", False):
         _, video_col, _ = st.columns([0.5, 3, 0.5])
         with video_col:
             st.video("https://youtu.be/BX-O7NU8tWE")
