@@ -2310,7 +2310,7 @@ def show_welcome_splash():
         st.rerun()
 
     if learn_col.button(
-        "New Join Now",
+        "New? Join Now",
         key="welcome_learn_more",
         use_container_width=True,
     ):
