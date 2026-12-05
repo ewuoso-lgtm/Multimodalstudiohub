@@ -2340,7 +2340,7 @@ def greeting_weather_bar(user_name):
     """Show the greeting, current Central Time details, city, and Fahrenheit weather."""
     now = datetime.now(ZoneInfo("America/Chicago"))
     hour = now.hour
-    if 5 <= hour < 12:
+    if hour < 12:
         greeting = "Good morning 🌤️"
     elif 12 <= hour < 17:
         greeting = "Good afternoon 🌅"
@@ -2367,9 +2367,9 @@ def greeting_weather_bar(user_name):
         <div class="greeting-bar">
           <strong class="greeting-title">{greeting}, {safe_name}!</strong>
           <div class="greeting-details">
-            <span>{WEATHER_CITY} · {weather}</span>
+            <span>{WEATHER_CITY} · 🌡️ {weather}</span>
             <span>{time_label}</span>
-            <span>{date_label}</span>
+            <span>{date_label} 🗓️</span>
           </div>
         </div>
         """,
@@ -2381,11 +2381,11 @@ def time_based_greeting():
     """Return a greeting based on the current time in Central Time."""
     hour = datetime.now(ZoneInfo("America/Chicago")).hour
 
-    if 5 <= hour < 12:
+    if hour < 12:
         return "Good morning 🌤️"
     if 12 <= hour < 17:
         return "Good afternoon 🌅"
-    # Keep the evening greeting for all late-day and overnight hours.
+    # The day starts at midnight, so morning covers 12:00 AM through 11:59 AM.
     return "Good evening 🌃"
 
 
