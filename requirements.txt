@@ -4,3 +4,4 @@ fpdf2
 python-docx
 psycopg[binary]>=3.2,<4
 groq>=1.7,<2
+streamlit-js-eval>=0.1.7
