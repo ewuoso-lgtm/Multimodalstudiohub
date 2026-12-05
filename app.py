@@ -2320,20 +2320,120 @@ def show_welcome_splash():
     render_copyright_footer()
 
 
-WEATHER_CITY = "Chicago"  # Change this to the city you want shown beside the greeting.
+WEATHER_CITY = "Chicago"
+WEATHER_STATE = "IL"  # Default weather location when browser location is declined or unavailable.
 
 
 @st.cache_data(ttl=600, show_spinner=False)
-def fetch_temperature_fahrenheit(city, api_key):
-    """Fetch the current temperature from OpenWeather, cached for ten minutes."""
-    query = urlencode({"q": f"{city},US", "appid": api_key, "units": "imperial"})
-    url = f"https://api.openweathermap.org/data/2.5/weather?{query}"
+def fetch_temperature_fahrenheit(city, state, api_key, latitude=None, longitude=None):
+    """Fetch current Fahrenheit temperature by coordinates or city and state."""
+    params = {"appid": api_key, "units": "imperial"}
+    if latitude is not None and longitude is not None:
+        params.update({"lat": latitude, "lon": longitude})
+    else:
+        params["q"] = f"{city},{state},US" if state else f"{city},US"
+    url = f"https://api.openweathermap.org/data/2.5/weather?{urlencode(params)}"
     try:
         with urlopen(url, timeout=5) as response:
             payload = json.loads(response.read().decode("utf-8"))
         return round(float(payload["main"]["temp"]))
     except (URLError, TimeoutError, KeyError, TypeError, ValueError, json.JSONDecodeError):
         return None
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def reverse_geocode_location(latitude, longitude, api_key):
+    """Return (city, state) for coordinates using OpenWeather reverse geocoding."""
+    query = urlencode({"lat": latitude, "lon": longitude, "limit": 1, "appid": api_key})
+    url = f"https://api.openweathermap.org/geo/1.0/reverse?{query}"
+    try:
+        with urlopen(url, timeout=5) as response:
+            places = json.loads(response.read().decode("utf-8"))
+        if not places:
+            return None
+        place = places[0]
+        city = str(place.get("name") or "").strip()
+        state = str(place.get("state") or "").strip()
+        return (city, state) if city else None
+    except (URLError, TimeoutError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def weather_location_details(api_key):
+    """Resolve the selected weather location, falling back to Chicago."""
+    mode = st.session_state.get("weather_location_mode", "Chicago (default)")
+    if mode == "Enter city and state":
+        city = st.session_state.get("weather_manual_city", WEATHER_CITY).strip() or WEATHER_CITY
+        state = st.session_state.get("weather_manual_state", WEATHER_STATE).strip() or WEATHER_STATE
+        return city, state, None, None
+
+    if mode == "Use my location" and api_key:
+        coords = st.session_state.get("weather_coordinates")
+        if coords:
+            place = reverse_geocode_location(coords["latitude"], coords["longitude"], api_key)
+            if place:
+                return place[0], place[1], coords["latitude"], coords["longitude"]
+
+    return WEATHER_CITY, WEATHER_STATE, None, None
+
+
+def render_weather_location_controls(api_key):
+    """Offer opt-in browser location, a Chicago default, and manual city/state entry."""
+    with st.expander("Weather location", expanded=False):
+        st.caption(
+            "Chicago is the default. You can keep it, enter a city and state, or request "
+            "your browser location. If you allow location access, the coordinates are sent "
+            "to OpenWeather to look up your city and weather."
+        )
+        mode = st.radio(
+            "Choose a location",
+            ["Chicago (default)", "Use my location", "Enter city and state"],
+            key="weather_location_mode",
+        )
+
+        if mode == "Use my location":
+            if not api_key:
+                st.info("Location-based weather needs the site administrator to add an OpenWeather API key.")
+            else:
+                st.caption("Select the button below, then allow or decline the browser’s location request.")
+                st.session_state.setdefault("weather_location_request_id", 0)
+                if st.button("Request browser location", key="weather_location_request"):
+                    st.session_state["weather_location_request_id"] += 1
+                    st.session_state["weather_location_request_pending"] = True
+                    st.session_state.pop("weather_location_error", None)
+
+                if st.session_state.get("weather_location_request_pending"):
+                    result = get_geolocation(
+                        component_key=f"weather_location_{st.session_state['weather_location_request_id']}"
+                    )
+                    if result is None:
+                        st.info("Waiting for your browser’s location permission…")
+                    elif result.get("error"):
+                        st.session_state["weather_location_request_pending"] = False
+                        st.session_state["weather_location_error"] = result["error"].get(
+                            "message", "Location lookup failed."
+                        )
+                    elif result.get("coords"):
+                        coords = result["coords"]
+                        st.session_state["weather_coordinates"] = {
+                            "latitude": float(coords["latitude"]),
+                            "longitude": float(coords["longitude"]),
+                        }
+                        st.session_state["weather_location_request_pending"] = False
+                        st.session_state.pop("weather_location_error", None)
+
+                error = st.session_state.get("weather_location_error")
+                if error:
+                    st.warning(
+                        f"Location was not available ({error}). Chicago is being used. "
+                        "You can also choose a city and state manually."
+                    )
+
+        elif mode == "Enter city and state":
+            st.session_state.setdefault("weather_manual_city", WEATHER_CITY)
+            st.session_state.setdefault("weather_manual_state", WEATHER_STATE)
+            st.text_input("City", key="weather_manual_city")
+            st.text_input("State", key="weather_manual_state", help="For example: IL or Illinois.")
 
 
 def greeting_weather_bar(user_name):
@@ -2353,21 +2453,25 @@ def greeting_weather_bar(user_name):
         # Secrets are optional until the owner adds the weather API key.
         api_key = ""
 
+    city, state, latitude, longitude = weather_location_details(api_key)
     if api_key:
-        temperature = fetch_temperature_fahrenheit(WEATHER_CITY, api_key)
+        temperature = fetch_temperature_fahrenheit(
+            city, state, api_key, latitude=latitude, longitude=longitude
+        )
         weather = f"{temperature}°F" if temperature is not None else "Weather unavailable"
     else:
         weather = "Weather setup pending"
 
     time_label = now.strftime("%I:%M %p").lstrip("0")
     date_label = f"{now.strftime('%A, %B')} {now.day}, {now.year}"
+    location_label = html.escape(f"{city}, {state}" if state else city)
     safe_name = html.escape(str(user_name))
     st.markdown(
         f"""
         <div class="greeting-bar">
           <strong class="greeting-title">{greeting}, {safe_name}!</strong>
           <div class="greeting-details">
-            <span>{WEATHER_CITY} · 🌡️ {weather}</span>
+            <span>{location_label} · 🌡️ {weather}</span>
             <span>{time_label}</span>
             <span>{date_label} 🗓️</span>
           </div>
@@ -2375,7 +2479,7 @@ def greeting_weather_bar(user_name):
         """,
         unsafe_allow_html=True,
     )
-
+    render_weather_location_controls(api_key)
 
 def time_based_greeting():
     """Return a greeting based on the current time in Central Time."""
