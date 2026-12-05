@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import streamlit as st
+from streamlit_js_eval import get_geolocation
 import streamlit.components.v1 as components
 
 import auth  # accounts: sign up, log in, roles, and the onboarding tutorial (auth.py, same folder)
@@ -2401,6 +2402,7 @@ def render_weather_location_controls(api_key):
                     st.session_state["weather_location_request_id"] += 1
                     st.session_state["weather_location_request_pending"] = True
                     st.session_state.pop("weather_location_error", None)
+                    st.session_state.pop("weather_coordinates", None)
 
                 if st.session_state.get("weather_location_request_pending"):
                     result = get_geolocation(
@@ -2413,6 +2415,7 @@ def render_weather_location_controls(api_key):
                         st.session_state["weather_location_error"] = result["error"].get(
                             "message", "Location lookup failed."
                         )
+                        st.rerun()
                     elif result.get("coords"):
                         coords = result["coords"]
                         st.session_state["weather_coordinates"] = {
@@ -2421,6 +2424,7 @@ def render_weather_location_controls(api_key):
                         }
                         st.session_state["weather_location_request_pending"] = False
                         st.session_state.pop("weather_location_error", None)
+                        st.rerun()
 
                 error = st.session_state.get("weather_location_error")
                 if error:
@@ -2458,6 +2462,9 @@ def greeting_weather_bar(user_name):
         temperature = fetch_temperature_fahrenheit(
             city, state, api_key, latitude=latitude, longitude=longitude
         )
+        if temperature is None and (city, state) != (WEATHER_CITY, WEATHER_STATE):
+            city, state, latitude, longitude = WEATHER_CITY, WEATHER_STATE, None, None
+            temperature = fetch_temperature_fahrenheit(city, state, api_key)
         weather = f"{temperature}°F" if temperature is not None else "Weather unavailable"
     else:
         weather = "Weather setup pending"
