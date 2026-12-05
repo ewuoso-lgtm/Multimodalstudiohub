@@ -2297,39 +2297,38 @@ def show_welcome_splash():
             st.video("https://www.youtube.com/watch?v=j28H9btX5vs")
 
     time.sleep(2)
-    left, begin_col, learn_col, right = st.columns([1, 1.35, 1.35, 1])
+    with st.container(horizontal=True, horizontal_alignment="center", gap="medium"):
+        if st.button(
+            "Returning? Sign in",
+            key="welcome_begin",
+            type="primary",
+            width="content",
+        ):
+            st.session_state["welcome_splash_shown"] = True
+            st.session_state["auth_tab"] = "Log in"
+            st.rerun()
 
-    if begin_col.button(
-        "Returning? Sign in",
-        key="welcome_begin",
-        type="primary",
-        use_container_width=True,
-    ):
-        st.session_state["welcome_splash_shown"] = True
-        st.session_state["auth_tab"] = "Log in"
-        st.rerun()
+        if st.button(
+            "New? Join Now",
+            key="welcome_learn_more",
+            width="content",
+        ):
+            st.session_state["welcome_splash_shown"] = True
+            st.session_state["auth_tab"] = "Sign up"
+            st.rerun()
 
-    if learn_col.button(
-        "New? Join Now",
-        key="welcome_learn_more",
-        use_container_width=True,
-    ):
-        st.session_state["welcome_splash_shown"] = True
-        st.session_state["auth_tab"] = "Sign up"
-        st.rerun()
-
-    _, guest_col, _ = st.columns([1.35, 2.7, 1.35])
-    if guest_col.button(
-        "Continue as a Guest",
-        key="welcome_guest",
-        use_container_width=True,
-    ):
-        st.session_state["welcome_splash_shown"] = True
-        st.session_state["guest_mode"] = True
-        st.session_state["nav"] = "About"
-        st.session_state["top_nav"] = "About"
-        st.session_state.pop("guest_requested_page", None)
-        st.rerun()
+    with st.container(horizontal=True, horizontal_alignment="center"):
+        if st.button(
+            "Continue as a Guest",
+            key="welcome_guest",
+            width="content",
+        ):
+            st.session_state["welcome_splash_shown"] = True
+            st.session_state["guest_mode"] = True
+            st.session_state["nav"] = "About"
+            st.session_state["top_nav"] = "About"
+            st.session_state.pop("guest_requested_page", None)
+            st.rerun()
 
     render_copyright_footer()
 
@@ -2347,11 +2346,11 @@ def render_guest_access_prompt():
     """Ask guests to create an account or sign in before opening other sections."""
     st.title("Join the Multimodal Studio Hub")
     st.info("Guests can view the About page. Join or sign in to continue to the rest of the Hub.")
-    join_col, signin_col = st.columns(2)
-    if join_col.button("Join Now", type="primary", use_container_width=True, key="guest_join_now"):
-        continue_from_guest("Sign up")
-    if signin_col.button("Sign In", use_container_width=True, key="guest_sign_in"):
-        continue_from_guest("Log in")
+    with st.container(horizontal=True, horizontal_alignment="center", gap="medium"):
+        if st.button("Join Now", type="primary", width="content", key="guest_join_now"):
+            continue_from_guest("Sign up")
+        if st.button("Sign In", width="content", key="guest_sign_in"):
+            continue_from_guest("Log in")
 
 
 WEATHER_CITY = "Chicago"
