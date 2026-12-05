@@ -2318,7 +2318,40 @@ def show_welcome_splash():
         st.session_state["auth_tab"] = "Sign up"
         st.rerun()
 
+    _, guest_col, _ = st.columns([1.35, 2.7, 1.35])
+    if guest_col.button(
+        "Continue as a Guest",
+        key="welcome_guest",
+        use_container_width=True,
+    ):
+        st.session_state["welcome_splash_shown"] = True
+        st.session_state["guest_mode"] = True
+        st.session_state["nav"] = "About"
+        st.session_state["top_nav"] = "About"
+        st.session_state.pop("guest_requested_page", None)
+        st.rerun()
+
     render_copyright_footer()
+
+
+def continue_from_guest(auth_tab):
+    """Leave guest mode and open the requested sign-in or sign-up tab."""
+    st.session_state["guest_mode"] = False
+    st.session_state["welcome_splash_shown"] = True
+    st.session_state["auth_tab"] = auth_tab
+    st.session_state.pop("guest_requested_page", None)
+    st.rerun()
+
+
+def render_guest_access_prompt():
+    """Ask guests to create an account or sign in before opening other sections."""
+    st.title("Join the Multimodal Studio Hub")
+    st.info("Guests can view the About page. Join or sign in to continue to the rest of the Hub.")
+    join_col, signin_col = st.columns(2)
+    if join_col.button("Join Now", type="primary", use_container_width=True, key="guest_join_now"):
+        continue_from_guest("Sign up")
+    if signin_col.button("Sign In", use_container_width=True, key="guest_sign_in"):
+        continue_from_guest("Log in")
 
 
 WEATHER_CITY = "Chicago"
@@ -2533,10 +2566,13 @@ def main():
     st.session_state.setdefault("nav", "Home")
     st.session_state.setdefault("top_nav", st.session_state["nav"])
 
-    # A read-only project share link may be viewed without signing in.
-    projects.handle_shared_link()
+    # Signed-in users and ordinary visitors can open public read-only share links.
+    # Guest mode is restricted to About and must not bypass that page gate.
+    guest_mode = bool(st.session_state.get("guest_mode"))
+    if not guest_mode:
+        projects.handle_shared_link()
 
-    if not auth.current_user() and not st.session_state.get("welcome_splash_shown"):
+    if not guest_mode and not auth.current_user() and not st.session_state.get("welcome_splash_shown"):
         show_welcome_splash()
         st.stop()
 
@@ -2556,15 +2592,20 @@ def main():
                     unsafe_allow_html=True,
                 )
 
-    # Accounts: signed-out visitors see sign up / log in, new users see the tutorial, and the script
-    # stops inside this call until they are done. Everything below runs only for signed-in users.
-    user = auth.require_login()
-    user_name = user.get("display_name") or user.get("username") or "there"
+    # Guests can browse About only. Other visitors must sign in before entering the Hub.
+    if guest_mode:
+        user = None
+        if st.session_state.get("nav") != "About":
+            st.session_state["guest_requested_page"] = st.session_state.get("nav")
+            st.session_state["nav"] = "About"
+            st.session_state["top_nav"] = "About"
+    else:
+        user = auth.require_login()
+        user_name = user.get("display_name") or user.get("username") or "there"
 
-    # Keep the greeting and Central Time weather details beside each other on every page.
-    greeting_weather_bar(user_name)
-
-    projects.redeem_pending_share(user)
+        # Keep the greeting and Central Time weather details beside each other on every page.
+        greeting_weather_bar(user_name)
+        projects.redeem_pending_share(user)
 
     with st.sidebar:
         st.markdown('<div class="sidebar-section-heading">Reading preferences</div>', unsafe_allow_html=True)
@@ -2961,6 +3002,7 @@ def main():
         )
         st.divider()
         st.markdown('<div class="sidebar-section-heading browse-hub-heading">Browse the Hub</div>', unsafe_allow_html=True)
+        available_pages = ["About"] if guest_mode else list(PAGES)
         page_icons = {
             "Home": "🏠",
             "Search Resources": "🔎",
@@ -2972,7 +3014,7 @@ def main():
         }
         st.radio(
             "Browse the Hub",
-            list(PAGES),
+            available_pages,
             key="nav",
             format_func=lambda page: f"{page_icons[page]}  {page}",
             label_visibility="collapsed",
@@ -3026,7 +3068,7 @@ def main():
         with st.expander("Browse the Hub", expanded=True):
             st.radio(
                 "Browse the Hub",
-                list(PAGES),
+                available_pages,
                 key="top_nav",
                 horizontal=True,
                 format_func=lambda page: f"{page_icons[page]} {page}",
@@ -3034,7 +3076,10 @@ def main():
                 on_change=sync_top_navigation,
             )
 
-    PAGES[st.session_state["nav"]]()
+    if guest_mode and st.session_state.get("guest_requested_page"):
+        render_guest_access_prompt()
+    else:
+        PAGES[st.session_state["nav"]]()
     render_copyright_footer()
 
     # Apply Streamlit 1.68 widget surfaces after page rendering. Radio options are
