@@ -2296,10 +2296,10 @@ def show_welcome_splash():
             st.video("https://www.youtube.com/watch?v=j28H9btX5vs")
 
     time.sleep(2)
-    left, begin_col, learn_col, right = st.columns([1, 1.4, 1.2, 1])
+    left, begin_col, learn_col, right = st.columns([1, 1.35, 1.35, 1])
 
     if begin_col.button(
-        "Returning User? Log in Here",
+        "Returning? Log in Here",
         key="welcome_begin",
         type="primary",
         use_container_width=True,
@@ -2309,7 +2309,7 @@ def show_welcome_splash():
         st.rerun()
 
     if learn_col.button(
-        "New User? Sign Up Here",
+        "New? Sign Up Here",
         key="welcome_learn_more",
         use_container_width=True,
     ):
