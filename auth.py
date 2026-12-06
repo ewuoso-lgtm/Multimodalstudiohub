@@ -712,10 +712,7 @@ def render_auth_page():
         components.html(sphere_html, height=180, scrolling=False)
 
     selected_auth_tab = st.session_state.pop("auth_tab", "Log in")
-    if selected_auth_tab == "Sign up":
-        tab_signup, tab_login = st.tabs(["Sign up", "Log in"])
-    else:
-        st.markdown("""
+    st.markdown("""
     <style>
     @keyframes auth-action-glow {
         0%, 100% { box-shadow: 0 0 8px 2px rgba(255, 107, 91, .45); }
@@ -734,7 +731,10 @@ def render_auth_page():
     </style>
     """, unsafe_allow_html=True)
 
-    tab_login, tab_signup = st.tabs(["Log in", "Sign up"])
+    tab_login, tab_signup = st.tabs(
+        ["Log in", "Sign up"],
+        default=selected_auth_tab,
+    )
 
     with tab_login:
         render_login_form()
