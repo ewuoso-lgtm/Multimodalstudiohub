@@ -825,6 +825,17 @@ RUBRICS = [
      ]}
 ]
 RUBRIC_GENRES = sorted(r["genre"] for r in RUBRICS)
+RUBRIC_CATEGORIES = [
+    ("Website", "Website Rubric"),
+    ("Podcast", "Podcast Rubric"),
+    ("Digital Story", "Digital Story Rubric"),
+    ("Video Essay", "Video Essay Rubric"),
+    ("Infographic", "Infographic Rubric"),
+    ("Comics", "Comic Rubric"),
+    ("Zine", "Zine Rubric"),
+    ("Poster", "Poster Rubric"),
+    ("Newsletter", "Newsletter Rubric"),
+]
 
 # ---------------------------------------------------------------------------
 # 4. REUSABLE UI COMPONENTS
@@ -1042,6 +1053,8 @@ def go_to(page):
         st.session_state["lesson_category_view"] = False
     if page != "Search Resources":
         st.session_state["recommendations_view"] = False
+    if page != "Rubrics":
+        st.session_state["rubric_category_view"] = False
 
 
 def open_related_page(page, genre=None, query=None):
@@ -1062,8 +1075,12 @@ def open_related_page(page, genre=None, query=None):
             st.session_state["lesson_category_view"] = True
         else:
             st.session_state["lesson_category_view"] = False
-    elif page == "Rubrics" and genre:
-        st.session_state["rb_genre"] = genre
+    elif page == "Rubrics":
+        if genre in RUBRIC_GENRES:
+            st.session_state["rubric_category"] = genre
+            st.session_state["rubric_category_view"] = True
+        else:
+            st.session_state["rubric_category_view"] = False
 
 
 def render_related_resources(source_kind, genre, source_title):
