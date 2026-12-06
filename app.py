@@ -901,12 +901,18 @@ def search_resources(resources, query, genre):
     return [r for _, r in scored]
 
 
+def open_recommendations(category):
+    """Open the recommendations page with the selected category active."""
+    st.session_state["recommendation_category"] = category
+    st.session_state["nav"] = "Recommendations"
+    st.session_state["top_nav"] = "Recommendations"
+
+
 def render_recommendation_card(item):
-    """Card for recommendations with a separate PDF slot for each document."""
+    """Show a recommendation card that opens its dedicated resources page."""
     with card(f'recommendation-{slug(item["title"])}'):
         st.markdown(
-            '<span class="badge recommendation-label">Recommendation</span> '
-            '<span class="badge success">PDF</span>',
+            '<span class="badge recommendation-label">Recommendation</span>',
             unsafe_allow_html=True,
         )
         st.markdown(
@@ -922,7 +928,42 @@ def render_recommendation_card(item):
         with st.expander("View details"):
             st.write(item["description"])
 
-        with st.expander("PDF documents"):
+        st.button(
+            f'Explore {item["title"]}',
+            key=f'recommendation_open_{slug(item["title"])}',
+            type="primary",
+            on_click=open_recommendations,
+            args=(item["title"],),
+        )
+
+
+def page_recommendations():
+    """Show downloadable book, article, and video recommendations."""
+    page_header(
+        "Reading and Other Recommendations",
+        "Explore recommended books, articles, and videos.",
+    )
+    selected_category = st.session_state.get(
+        "recommendation_category",
+        "Books and Articles",
+    )
+    books_tab, videos_tab = st.tabs(
+        ["Books and Articles", "Videos"],
+        default=selected_category,
+    )
+
+    for tab, category in (
+        (books_tab, "Books and Articles"),
+        (videos_tab, "Videos"),
+    ):
+        with tab:
+            item = next(
+                recommendation
+                for recommendation in READING_RECOMMENDATIONS
+                if recommendation["title"] == category
+            )
+            st.markdown(f"### {item['title']}")
+            st.write(item["description"])
             for document in item["documents"]:
                 st.markdown(f'**{esc(document["title"])}**')
                 pdf_path = Path(__file__).resolve().parent / document["pdf"]
@@ -932,11 +973,18 @@ def render_recommendation_card(item):
                         data=pdf_path.read_bytes(),
                         file_name=pdf_path.name,
                         mime="application/pdf",
-                        key=f'recommendation_pdf_{slug(item["title"])}_{slug(document["title"])}',
+                        key=f'recommendation_page_pdf_{slug(category)}_{slug(document["title"])}',
                         type="primary",
                     )
                 else:
-                    st.caption(f'Add the PDF file at: {document["pdf"]}')
+                    st.caption(f'Resource file not available yet: {document["pdf"]}')
+
+    st.button(
+        "Back to Search Resources",
+        key="recommendations_back_to_search",
+        on_click=go_to,
+        args=("Search Resources",),
+    )
 
 
 def render_resource_card(r):
@@ -2263,6 +2311,7 @@ PAGES = {
     "Project Space": page_project_space,
     "Lesson Plans": page_lessons,
     "Rubrics": page_rubrics,
+    "Recommendations": page_recommendations,
     "About": page_about,
 }
 
@@ -3009,6 +3058,7 @@ def main():
             "Project Space": "🧩",
             "Lesson Plans": "📝",
             "Rubrics": "📊",
+            "Recommendations": "📚",
             "About": "ℹ️",
         }
         st.radio(
