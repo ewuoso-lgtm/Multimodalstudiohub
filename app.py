@@ -1021,9 +1021,12 @@ def open_related_page(page, genre=None, query=None):
     if page == "Search Resources":
         st.session_state["search_query"] = query or genre or ""
         st.session_state["search_genre"] = "All genres"
-    elif page == "Browse Exemplars" and genre:
-        st.session_state["ex_genres"] = [genre]
-        st.session_state["ex_sort"] = SORT_OPTIONS[0]
+    elif page == "Browse Exemplars":
+        if genre in EXEMPLAR_GENRES:
+            st.session_state["exemplar_category"] = genre
+            st.session_state["exemplar_category_view"] = True
+        else:
+            st.session_state["exemplar_category_view"] = False
     elif page == "Lesson Plans" and genre:
         st.session_state["lp_genre"] = genre
     elif page == "Rubrics" and genre:
@@ -1702,82 +1705,87 @@ def page_search():
         render_empty_state(query, genre)
 
 
-def reset_exemplar_filters():
-    """Reset button callback: show all genres in the default sort order."""
-    st.session_state["ex_genres"] = []
-    st.session_state["ex_sort"] = SORT_OPTIONS[0]
+EXEMPLAR_CATEGORY_DESCRIPTIONS = {
+    "Comics": "Explore sequential art that combines panels, images, and words to tell a story or explain an idea.",
+    "Digital Story": "Explore personal or researched stories told through combinations of narration, images, sound, and video.",
+    "Infographic": "Explore visual explanations that combine information, data, and concise writing.",
+    "Podcast": "Explore audio projects built from interviews, narration, sound, and music.",
+    "Poster": "Explore visual presentations that summarize research or communicate an argument.",
+    "Video Essay": "Explore video-based arguments that combine narration, images, and evidence.",
+    "Website": "Explore web projects that organize information and invite readers to navigate or interact.",
+}
+
+
+def open_exemplar_category(genre):
+    """Open a genre view within Browse Exemplars."""
+    st.session_state["exemplar_category"] = genre
+    st.session_state["exemplar_category_view"] = True
+
+
+def close_exemplar_category():
+    """Return to the Browse Exemplars category list."""
+    st.session_state["exemplar_category_view"] = False
 
 
 def page_exemplars():
+    """Show the exemplar category list or one selected category."""
+    if st.session_state.get("exemplar_category_view", False):
+        genre = st.session_state.get("exemplar_category")
+        if genre in EXEMPLAR_GENRES:
+            page_header(
+                genre,
+                EXEMPLAR_CATEGORY_DESCRIPTIONS[genre],
+                hero_class="browse-exemplars-hero",
+            )
+            st.button(
+                "Back to Browse Exemplars",
+                key="exemplars_back_to_categories",
+                on_click=close_exemplar_category,
+            )
+            shown = sorted(
+                (exemplar for exemplar in EXEMPLARS if exemplar["genre"] == genre),
+                key=lambda exemplar: exemplar["title"],
+            )
+            noun = "exemplar" if len(shown) == 1 else "exemplars"
+            st.markdown(
+                f'<div role="status" aria-live="polite"><strong>{len(shown)} {noun}</strong></div>',
+                unsafe_allow_html=True,
+            )
+            if shown:
+                card_grid(shown, render_exemplar)
+            else:
+                st.info(f"{genre} exemplars will be added here.")
+            return
+
+        st.session_state["exemplar_category_view"] = False
+
     page_header(
-        "Browse exemplars",
-        "Sample multimodal projects (placeholders). Filter by genre, choose a sort order, then open a project from its card.",
+        "Browse Exemplars",
+        "Choose a project format to explore sample multimodal projects.",
         hero_class="browse-exemplars-hero",
     )
-    st.session_state.setdefault("ex_genres", [])
-    st.session_state.setdefault("ex_sort", SORT_OPTIONS[0])
 
-    # Filter and sort controls (leaving Genres empty means all genres)
-    with panel("exemplars"):
-        c1, c2 = st.columns([3, 2])
-        genres = c1.multiselect("Genres", EXEMPLAR_GENRES, placeholder="All genres",
-                                help="Pick one or more genres. Leave empty to see all.", key="ex_genres")
-        sort_by = c2.selectbox("Sort by", SORT_OPTIONS, help="Genre options group the cards under genre headings.", key="ex_sort")
-        st.button("Reset filters", key="ex_reset", on_click=reset_exemplar_filters)
-
-    # Matching glowing button reserved for the future exemplar video.
-    st.markdown("""
-    <style>
-    @keyframes exemplars-projects-glow {
-      0%, 100% { box-shadow: 0 0 8px 2px rgba(255, 107, 91, .45); }
-      50% { box-shadow: 0 0 18px 6px rgba(255, 107, 91, .75); }
-    }
-    .st-key-exemplars_multimodal_projects button {
-      min-height: 3.25rem;
-      width: auto;
-      padding: 0.65rem 1.4rem;
-      border-radius: 999px !important;
-      font-size: 1.25rem;
-      font-weight: 700;
-      animation: msh-tutor-buddy-glow 1.8s ease-in-out infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .st-key-exemplars_multimodal_projects button { animation: none; }
-    }
-    </style>
-    """, unsafe_allow_html=True)
-    _, exemplars_projects_col, _ = st.columns([1, 2, 1])
-    with exemplars_projects_col:
-        _, centered_exemplars_button_col, _ = st.columns([1, 2, 1])
-        with centered_exemplars_button_col:
-            st.button(
-                "Watch: Exemplars & Multimodal Projects",
-                key="exemplars_multimodal_projects",
-                type="secondary",
-                use_container_width=False,
-                help="A video will be added here.",
-            )
-
-    # Filter, then sort (two stable passes: title first, then genre, so titles stay A to Z inside each genre)
-    shown = [e for e in EXEMPLARS if not genres or e["genre"] in genres]
-    shown.sort(key=lambda e: e["title"])
-    if sort_by != "Title (A to Z)":
-        shown.sort(key=lambda e: e["genre"], reverse=(sort_by == "Genre (Z to A)"))
-
-    # Result count in a polite live region for screen readers
-    noun = "exemplar" if len(shown) == 1 else "exemplars"
-    detail = f' in {esc(", ".join(genres))}' if genres else ""
-    st.markdown(f'<div role="status" aria-live="polite"><strong>{len(shown)} {noun} found</strong>{detail}</div>', unsafe_allow_html=True)
-
-    if not shown:
-        notice("No exemplars match these filters. Choose different genres or reset the filters.")
-    elif sort_by == "Title (A to Z)":
-        card_grid(shown, render_exemplar)  # one flat grid
-    else:
-        # Group cards under a heading for each genre, in the chosen order
-        for genre in dict.fromkeys(e["genre"] for e in shown):
-            st.header(genre)
-            card_grid([e for e in shown if e["genre"] == genre], render_exemplar)
+    for start in range(0, len(EXEMPLAR_GENRES), 2):
+        columns = st.columns(2)
+        for column, genre in zip(columns, EXEMPLAR_GENRES[start:start + 2]):
+            count = sum(exemplar["genre"] == genre for exemplar in EXEMPLARS)
+            noun = "exemplar" if count == 1 else "exemplars"
+            color = EXEMPLAR_GENRE_COLORS[genre]
+            with column:
+                with card(f"exemplar-category-{slug(genre)}"):
+                    st.markdown(
+                        f'<span class="badge" style="background:{color}">{esc(genre)}</span>',
+                        unsafe_allow_html=True,
+                    )
+                    st.write(EXEMPLAR_CATEGORY_DESCRIPTIONS[genre])
+                    st.caption(f"{count} {noun}")
+                    st.button(
+                        f"Browse {genre}",
+                        key=f"open_exemplar_category_{slug(genre)}",
+                        type="primary",
+                        on_click=open_exemplar_category,
+                        args=(genre,),
+                    )
 
 
 def lesson_plan_to_pdf(plan):
