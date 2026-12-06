@@ -2277,58 +2277,88 @@ def render_rubric_card(rubric):
                            key=f'docx_{rubric["id"]}', help="Editable in Word or Google Docs", type="primary")
 
 
+def open_rubric_category(genre):
+    """Open a rubric category inside the Rubrics page."""
+    st.session_state["rubric_category"] = genre
+    st.session_state["rubric_category_view"] = True
+
+
+def close_rubric_category():
+    """Return to the Rubrics category list."""
+    st.session_state["rubric_category_view"] = False
+
+
 def page_rubrics():
+    """Show rubric category cards or one selected category."""
+    if st.session_state.get("rubric_category_view", False):
+        genre = st.session_state.get("rubric_category")
+        if genre in RUBRIC_GENRES:
+            category_label = next(
+                label for category_genre, label in RUBRIC_CATEGORIES
+                if category_genre == genre
+            )
+            rubrics = [rubric for rubric in RUBRICS if rubric["genre"] == genre]
+            description = (
+                rubrics[0]["description"]
+                if rubrics
+                else f"{category_label} resources will be added here."
+            )
+            page_header(category_label, description, hero_class="rubrics-hero")
+            st.button(
+                "Back to Rubrics",
+                key="rubrics_back_to_categories",
+                on_click=close_rubric_category,
+            )
+            noun = "rubric" if len(rubrics) == 1 else "rubrics"
+            st.markdown(
+                f'<div role="status" aria-live="polite"><strong>{len(rubrics)} {noun}</strong></div>',
+                unsafe_allow_html=True,
+            )
+            if rubrics:
+                for rubric in rubrics:
+                    render_rubric_card(rubric)
+            else:
+                st.info(f"{category_label} resources will be added here.")
+            return
+
+        st.session_state["rubric_category_view"] = False
+
     page_header(
         "Rubrics",
-        "Preview a rubric, then download it as a PDF or Word document to adapt for your assignment.",
+        "Choose a project format to preview its rubric and download a PDF or Word copy.",
         hero_class="rubrics-hero",
     )
-    st.session_state.setdefault("rb_genre", "All genres")
 
-    # Genre filter
-    with panel("rubrics"):
-        genre = st.selectbox("Genre", ["All genres"] + RUBRIC_GENRES, key="rb_genre", help="Show the rubric for one type of project.")
-
-    # Matching glowing button reserved for the future grading video.
-    st.markdown("""
-    <style>
-    @keyframes grading-projects-glow {
-      0%, 100% { box-shadow: 0 0 8px 2px rgba(255, 107, 91, .45); }
-      50% { box-shadow: 0 0 18px 6px rgba(255, 107, 91, .75); }
-    }
-    .st-key-grading_multimodal_projects button {
-      min-height: 4rem;
-      width: auto;
-      padding: 0.8rem 1.6rem;
-      border-radius: 999px !important;
-      font-size: 2.5rem;
-      font-weight: 700;
-      animation: msh-tutor-buddy-glow 1.8s ease-in-out infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .st-key-grading_multimodal_projects button { animation: none; }
-    }
-    </style>
-    """, unsafe_allow_html=True)
-    _, grading_projects_col, _ = st.columns([1, 2, 1])
-    with grading_projects_col:
-        _, centered_button_col, _ = st.columns([1, 2, 1])
-        with centered_button_col:
-            st.button(
-                "Watch Grading & Multimodal Projects",
-                key="grading_multimodal_projects",
-                type="secondary",
-                use_container_width=False,
-                help="A video will be added here.",
+    for start_index in range(0, len(RUBRIC_CATEGORIES), 2):
+        columns = st.columns(2)
+        for column, (genre, label) in zip(
+            columns,
+            RUBRIC_CATEGORIES[start_index:start_index + 2],
+        ):
+            rubric = next(
+                (item for item in RUBRICS if item["genre"] == genre),
+                None,
             )
-
-    shown = [r for r in RUBRICS if genre == "All genres" or r["genre"] == genre]
-    noun = "rubric" if len(shown) == 1 else "rubrics"
-    st.markdown(f'<div role="status" aria-live="polite"><strong>{len(shown)} {noun} found</strong></div>', unsafe_allow_html=True)
-
-    # One full-width card per rubric (the tables are wide)
-    for rubric in shown:
-        render_rubric_card(rubric)
+            color = EXEMPLAR_GENRE_COLORS.get(genre, "#4B3A7A")
+            with column:
+                with card(f"rubric-category-{slug(genre)}"):
+                    st.markdown(
+                        f'<span class="badge" style="background:{color}">{esc(label)}</span>',
+                        unsafe_allow_html=True,
+                    )
+                    if rubric:
+                        st.write(rubric["description"])
+                        st.caption("1 rubric")
+                    else:
+                        st.write(f"{label} resources will be added here.")
+                        st.caption("No rubrics yet")
+                    st.button(
+                        f"Browse {label}",
+                        key=f"open_rubric_category_{slug(genre)}",
+                        type="primary",
+                        on_click=open_rubric_category,
+                        args=(genre,),
+                    )
 
 
 # ---------------------------------------------------------------------------
