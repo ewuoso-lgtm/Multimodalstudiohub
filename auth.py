@@ -514,11 +514,17 @@ def render_login_form():
             label_visibility="visible",
         )
 
-        login_col, forgot_col = st.columns(2)
-        with login_col:
-            submitted = st.form_submit_button("Log in", type="primary", use_container_width=True, key="li_submit")
-        with forgot_col:
-            forgot_clicked = st.form_submit_button("🔑 Forgot Password?", use_container_width=True)
+        with st.container(horizontal=True, horizontal_alignment="center", gap="small"):
+            submitted = st.form_submit_button(
+                "Log in",
+                type="primary",
+                width="content",
+                key="li_submit",
+            )
+            forgot_clicked = st.form_submit_button(
+                "🔑 Forgot Password?",
+                width="content",
+            )
 
     if forgot_clicked:
         st.session_state["forgot_password_open"] = True
