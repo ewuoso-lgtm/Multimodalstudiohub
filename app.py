@@ -548,6 +548,7 @@ EXEMPLAR_GENRE_COLORS = {
     "Poster": "#3F7D4E",
     "Video Essay": "#8A3B5E",
     "Website": "#4B3A7A",
+    "Newsletter": "#556B83",
 }
 EXEMPLAR_GENRES = list(EXEMPLAR_GENRE_COLORS)
 SORT_OPTIONS = ["Genre (A to Z)", "Genre (Z to A)", "Title (A to Z)"]
@@ -874,6 +875,7 @@ def render_exemplar(e):
             "Podcast": Path("assets/podcast-thumbnail.jpg"),
             "Poster": Path("assets/poster-thumbnail.jpg"),
             "Video Essay": Path("assets/video-essay-thumbnail.jpg"),
+            "Newsletter": Path("assets/newsletter-thumbnail.jpg"),
         }
         thumbnail = thumbnails.get(e["genre"])
         if thumbnail and thumbnail.is_file():
@@ -1744,6 +1746,7 @@ EXEMPLAR_CATEGORY_DESCRIPTIONS = {
     "Poster": "Explore visual presentations that summarize research or communicate an argument.",
     "Video Essay": "Explore video-based arguments that combine narration, images, and evidence.",
     "Website": "Explore web projects that organize information and invite readers to navigate or interact.",
+    "Newsletter": "Explore newsletter projects that inform a specific audience through writing and design.",
 }
 
 
