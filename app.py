@@ -946,6 +946,17 @@ def close_recommendations():
     st.session_state["recommendations_view"] = False
 
 
+def open_featured_resource(title):
+    """Open one featured resource in a nested Search Resources view."""
+    st.session_state["featured_resource_title"] = title
+    st.session_state["featured_resource_view"] = True
+
+
+def close_featured_resource():
+    """Return from a featured resource to the Search Resources list."""
+    st.session_state["featured_resource_view"] = False
+
+
 def render_recommendation_card(item):
     """Show a recommendation card that opens its dedicated resources page."""
     with card(f'recommendation-{slug(item["title"])}'):
@@ -1014,8 +1025,8 @@ def page_recommendations():
     )
 
 
-def render_resource_card(r):
-    """Bordered card: genre badge, title, description, tags, and an expander for details."""
+def render_resource_card(r, featured_landing=False):
+    """Bordered card for a resource, with optional nested view for selected featured items."""
     color = MODALITY_COLORS.get(r["modality"], "#16807A")
     with card(f'res-{slug(r["title"])}'):
         featured = ' <span class="badge success">Featured</span>' if r.get("featured") else ""
@@ -1023,14 +1034,62 @@ def render_resource_card(r):
         st.markdown(f'<h3 class="res-title">{esc(r["title"])}</h3>', unsafe_allow_html=True)
         st.write(r["description"])
         st.markdown("".join(f'<span class="pill">{esc(t)}</span>' for t in r["tags"]), unsafe_allow_html=True)
-        with st.expander("View details"):
-            st.markdown(f'**Format:** {r["format"]}  \n**Course:** {r["course"]}  \n**Modality:** {r["modality"]}')
-            st.markdown("**What's included**")
-            for item in r["includes"]:
-                st.markdown(f"- {item}")
-            st.markdown("**Classroom use**")
-            st.write(r["classroom_use"])
+        nested_featured_titles = {
+            "Podcast planning template",
+            "Writing alt text and captions",
+            "Storyboarding a two-minute video essay",
+        }
+        if featured_landing and r["title"] in nested_featured_titles:
+            st.button(
+                "Explore this resource",
+                key=f'featured_resource_open_{slug(r["title"])}',
+                type="primary",
+                on_click=open_featured_resource,
+                args=(r["title"],),
+            )
+        else:
+            with st.expander("View details"):
+                st.markdown(f'**Format:** {r["format"]}  \n**Course:** {r["course"]}  \n**Modality:** {r["modality"]}')
+                st.markdown("**What's included**")
+                for item in r["includes"]:
+                    st.markdown(f"- {item}")
+                st.markdown("**Classroom use**")
+                st.write(r["classroom_use"])
         render_related_resources("resource", r["genre"], r["title"])
+
+
+def page_featured_resource():
+    """Show the details for one selected featured resource."""
+    title = st.session_state.get("featured_resource_title")
+    resource = next(
+        (item for item in RESOURCES if item["title"] == title),
+        None,
+    )
+    if resource is None:
+        st.session_state["featured_resource_view"] = False
+        return
+
+    page_header(
+        resource["title"],
+        resource["description"],
+        hero_class="search-resources-hero",
+    )
+    st.markdown(
+        f'**Format:** {esc(resource["format"])}  '
+        f'&nbsp;&nbsp; **Course:** {esc(resource["course"])}  '
+        f'&nbsp;&nbsp; **Modality:** {esc(resource["modality"])}',
+        unsafe_allow_html=True,
+    )
+    st.markdown("### What's included")
+    for item in resource["includes"]:
+        st.markdown(f"- {item}")
+    st.markdown("### Classroom use")
+    st.write(resource["classroom_use"])
+    st.button(
+        "Back to Search Resources",
+        key="featured_resource_back_to_search",
+        on_click=close_featured_resource,
+    )
 
 
 def page_header(title, blurb, hero_class=None):
@@ -1053,6 +1112,7 @@ def go_to(page):
         st.session_state["lesson_category_view"] = False
     if page != "Search Resources":
         st.session_state["recommendations_view"] = False
+        st.session_state["featured_resource_view"] = False
     if page != "Rubrics":
         st.session_state["rubric_category_view"] = False
 
@@ -1644,6 +1704,9 @@ def page_search():
     if st.session_state.get("recommendations_view", False):
         page_recommendations()
         return
+    if st.session_state.get("featured_resource_view", False):
+        page_featured_resource()
+        return
 
     page_header(
         "Search resources",
@@ -1735,7 +1798,10 @@ def page_search():
                     help="A video will be added here.",
                 )
         st.write(f"Start with these picks, or type a keyword or choose a genre to explore all {len(RESOURCES)} resources.")
-        card_grid([r for r in RESOURCES if r.get("featured")], render_resource_card)
+        card_grid(
+            [r for r in RESOURCES if r.get("featured")],
+            lambda resource: render_resource_card(resource, featured_landing=True),
+        )
 
         st.header("Reading and Other Recommendations")
         st.write("Explore recommended books, articles, and videos.")
