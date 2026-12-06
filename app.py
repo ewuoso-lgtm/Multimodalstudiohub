@@ -964,20 +964,10 @@ def page_recommendations():
             )
             st.markdown(f"### {item['title']}")
             st.write(item["description"])
-            for document in item["documents"]:
-                st.markdown(f'**{esc(document["title"])}**')
-                pdf_path = Path(__file__).resolve().parent / document["pdf"]
-                if pdf_path.is_file():
-                    st.download_button(
-                        f'Download {document["title"]} PDF',
-                        data=pdf_path.read_bytes(),
-                        file_name=pdf_path.name,
-                        mime="application/pdf",
-                        key=f'recommendation_page_pdf_{slug(category)}_{slug(document["title"])}',
-                        type="primary",
-                    )
-                else:
-                    st.caption(f'Resource file not available yet: {document["pdf"]}')
+            st.info(
+                f"{item['title']} resources will be added here.",
+                icon="📌",
+            )
 
     st.button(
         "Back to Search Resources",
