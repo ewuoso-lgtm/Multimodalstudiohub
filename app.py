@@ -902,10 +902,14 @@ def search_resources(resources, query, genre):
 
 
 def open_recommendations(category):
-    """Open the recommendations page with the selected category active."""
+    """Open the recommendations view inside Search Resources."""
     st.session_state["recommendation_category"] = category
-    st.session_state["nav"] = "Recommendations"
-    st.session_state["top_nav"] = "Recommendations"
+    st.session_state["recommendations_view"] = True
+
+
+def close_recommendations():
+    """Return from recommendations to the Search Resources list."""
+    st.session_state["recommendations_view"] = False
 
 
 def render_recommendation_card(item):
@@ -938,7 +942,7 @@ def render_recommendation_card(item):
 
 
 def page_recommendations():
-    """Show downloadable book, article, and video recommendations."""
+    """Show the book, article, and video recommendation sections."""
     page_header(
         "Reading and Other Recommendations",
         "Explore recommended books, articles, and videos.",
@@ -972,8 +976,7 @@ def page_recommendations():
     st.button(
         "Back to Search Resources",
         key="recommendations_back_to_search",
-        on_click=go_to,
-        args=("Search Resources",),
+        on_click=close_recommendations,
     )
 
 
@@ -1585,6 +1588,10 @@ def render_empty_state(query, genre):
 
 
 def page_search():
+    if st.session_state.get("recommendations_view", False):
+        page_recommendations()
+        return
+
     page_header(
         "Search resources",
         "Search by keyword, then narrow the results by genre.",
@@ -2301,7 +2308,6 @@ PAGES = {
     "Project Space": page_project_space,
     "Lesson Plans": page_lessons,
     "Rubrics": page_rubrics,
-    "Recommendations": page_recommendations,
     "About": page_about,
 }
 
@@ -3048,7 +3054,6 @@ def main():
             "Project Space": "🧩",
             "Lesson Plans": "📝",
             "Rubrics": "📊",
-            "Recommendations": "📚",
             "About": "ℹ️",
         }
         st.radio(
