@@ -673,7 +673,28 @@ LESSON_PLANS = [
      "timeline": [(10, "Study two posters for hierarchy"), (30, "Draft a layout with headline, figure, and takeaway"), (20, "Two-minute practice talks in pairs")],
      "assessment": "Use a short checklist during the practice talks: claim, evidence, and timing."},
 ]
-LESSON_GENRES = sorted({p["genre"] for p in LESSON_PLANS})
+LESSON_GENRES = [
+    "Website",
+    "Infographic",
+    "Comics",
+    "Podcast",
+    "Cross-genre",
+    "Video Essay",
+    "Poster",
+    "Digital Story",
+    "Newsletter",
+]
+LESSON_CATEGORY_DESCRIPTIONS = {
+    "Website": "Plan lessons that help students organize ideas and build useful, accessible websites.",
+    "Infographic": "Plan lessons for shaping information and data into clear visual explanations.",
+    "Comics": "Plan lessons for translating concepts and stories into sequential visual narratives.",
+    "Podcast": "Plan lessons for creating audio stories, interviews, and arguments.",
+    "Cross-genre": "Plan lessons that apply across multimodal formats, including responsible use of tools and sources.",
+    "Video Essay": "Plan lessons for developing arguments through narration, images, and video.",
+    "Poster": "Plan lessons for communicating research and ideas through visual presentation.",
+    "Digital Story": "Plan lessons for combining personal narratives with images, sound, and video.",
+    "Newsletter": "Plan lessons for writing and designing newsletters for a specific audience.",
+}
 
 # Performance levels: each level earns a share of a criterion's maximum points.
 # Criterion maximums are multiples of 5 so every cell works out to a whole number.
@@ -1011,8 +1032,14 @@ def page_header(title, blurb, hero_class=None):
 
 
 def go_to(page):
-    """Button callback: switch the active page."""
+    """Button callback: switch the active page and close nested category views."""
     st.session_state["nav"] = page
+    if page != "Browse Exemplars":
+        st.session_state["exemplar_category_view"] = False
+    if page != "Lesson Plans":
+        st.session_state["lesson_category_view"] = False
+    if page != "Search Resources":
+        st.session_state["recommendations_view"] = False
 
 
 def open_related_page(page, genre=None, query=None):
@@ -1027,8 +1054,12 @@ def open_related_page(page, genre=None, query=None):
             st.session_state["exemplar_category_view"] = True
         else:
             st.session_state["exemplar_category_view"] = False
-    elif page == "Lesson Plans" and genre:
-        st.session_state["lp_genre"] = genre
+    elif page == "Lesson Plans":
+        if genre in LESSON_GENRES:
+            st.session_state["lesson_category"] = genre
+            st.session_state["lesson_category_view"] = True
+        else:
+            st.session_state["lesson_category_view"] = False
     elif page == "Rubrics" and genre:
         st.session_state["rb_genre"] = genre
 
@@ -1992,108 +2023,89 @@ def lesson_download_message(user):
     return "Lesson plan downloads are available to verified instructors. You can preview every plan."
 
 
-def reset_plan_filters():
-    """Reset button callback: clear all three filters."""
-    st.session_state["lp_genre"] = "All genres"
-    st.session_state["lp_level"] = "All levels"
-    st.session_state["lp_time"] = "Any length"
+def open_lesson_category(genre):
+    """Open a category within the Lesson Plans page."""
+    st.session_state["lesson_category"] = genre
+    st.session_state["lesson_category_view"] = True
+
+
+def close_lesson_category():
+    """Return to the Lesson Plans category list."""
+    st.session_state["lesson_category_view"] = False
 
 
 def page_lessons():
-    if auth.has_instructor_access(auth.current_user()):
-        page_header(
-            "Lesson plans",
-            "Preview sample plans for multimodal projects, then download them to adapt for your own course.",
-            hero_class="lesson-plans-hero",
-        )
-    else:
-        page_header(
-            "Lesson plans",
-            "Preview sample plans for multimodal projects. Downloads are available to verified instructors.",
-            hero_class="lesson-plans-hero",
-        )
-    st.session_state.setdefault("lp_genre", "All genres")
-    st.session_state.setdefault("lp_level", "All levels")
-    st.session_state.setdefault("lp_time", "Any length")
+    """Show the lesson plan category list or one selected category."""
+    user = auth.current_user()
+    if st.session_state.get("lesson_category_view", False):
+        genre = st.session_state.get("lesson_category")
+        if genre in LESSON_GENRES:
+            page_header(
+                genre,
+                LESSON_CATEGORY_DESCRIPTIONS[genre],
+                hero_class="lesson-plans-hero",
+            )
+            st.button(
+                "Back to Lesson Plans",
+                key="lesson_plans_back_to_categories",
+                on_click=close_lesson_category,
+            )
+            plans = sorted(
+                (plan for plan in LESSON_PLANS if plan["genre"] == genre),
+                key=lambda plan: plan["title"],
+            )
+            noun = "lesson plan" if len(plans) == 1 else "lesson plans"
+            st.markdown(
+                f'<div role="status" aria-live="polite"><strong>{len(plans)} {noun}</strong></div>',
+                unsafe_allow_html=True,
+            )
+            if plans:
+                if auth.has_instructor_access(user):
+                    st.download_button(
+                        f"Download all {len(plans)} shown (PDF + Word ZIP)",
+                        data=plans_to_zip(plans),
+                        file_name=f"{slug(genre)}-lesson-plans.zip",
+                        mime="application/zip",
+                        key=f"lesson_category_zip_{slug(genre)}",
+                        help="PDF and editable Word files for each lesson plan, bundled in a zip",
+                        type="primary",
+                    )
+                else:
+                    notice(lesson_download_message(user))
+                card_grid(plans, render_plan_card)
+            else:
+                st.info(f"{genre} lesson plans will be added here.")
+            return
 
-    # Three filters in one bordered container
-    with panel("lessons"):
-        c1, c2, c3 = st.columns(3)
-        genre = c1.selectbox("Genre", ["All genres"] + LESSON_GENRES, key="lp_genre", help="The kind of project the lesson supports.")
-        level = c2.selectbox("Course level", ["All levels"] + COURSE_LEVELS, key="lp_level", help="Instructional level of the course.")
-        time_range = c3.selectbox("Estimated time", ["Any length"] + list(TIME_BUCKETS), key="lp_time", help="Class time the plan needs.")
-        st.button("Reset filters", key="lp_reset", on_click=reset_plan_filters)
+        st.session_state["lesson_category_view"] = False
 
-    # Matching glowing button reserved for the future lesson planning video.
-    st.markdown("""
-    <style>
-    @keyframes lesson-planning-projects-glow {
-      0%, 100% { box-shadow: 0 0 8px 2px rgba(255, 107, 91, .45); }
-      50% { box-shadow: 0 0 18px 6px rgba(255, 107, 91, .75); }
-    }
-    .st-key-lesson_planning_projects,
-    .st-key-lesson_activities_projects {
-      display: flex;
-      justify-content: center;
-      width: 100%;
-    }
-    .st-key-lesson_activities_projects button,
-    .st-key-lesson_planning_projects button {
-      box-sizing: border-box;
-      display: block;
-      width: 100%;
-      min-width: 0;
-      min-height: 3.5rem;
-      padding: 0.6rem 0.75rem;
-      border-radius: 999px !important;
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.25;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      text-align: center;
-    }
-    .st-key-lesson_planning_projects button {
-      animation: msh-tutor-buddy-glow 1.8s ease-in-out infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .st-key-lesson_planning_projects button { animation: none; }
-    }
-    </style>
-    """, unsafe_allow_html=True)
-    _, lesson_projects_col, _ = st.columns([1, 6, 1])
-    with lesson_projects_col:
-        st.button(
-            "Watch: Planning Lessons & Multimodal Projects",
-            key="lesson_planning_projects",
-            type="secondary",
-            use_container_width=True,
-            help="A video will be added here.",
-        )
-        st.button(
-            "Watch: Lesson Activities & Multimodal Projects",
-            key="lesson_activities_projects",
-            type="secondary",
-            use_container_width=True,
-            help="A video will be added here.",
-        )
+    page_header(
+        "Lesson Plans",
+        "Choose a project format to explore sample lesson plans. Downloads are available to verified instructors.",
+        hero_class="lesson-plans-hero",
+    )
 
-    plans = filter_plans(LESSON_PLANS, genre, level, time_range)
-
-    # Result count in a polite live region for screen readers
-    noun = "lesson plan" if len(plans) == 1 else "lesson plans"
-    st.markdown(f'<div role="status" aria-live="polite"><strong>{len(plans)} {noun} found</strong></div>', unsafe_allow_html=True)
-
-    if plans:
-        if auth.has_instructor_access(auth.current_user()):
-            # One download for everything currently shown, then the preview cards
-            st.download_button(f"Download all {len(plans)} shown (PDF + Word ZIP)", data=plans_to_zip(plans), file_name="lesson-plans-pdf-and-word.zip",
-                               mime="application/zip", key="lp_zip", help="PDF and editable Word files for each shown plan, bundled in a zip", type="primary")
-        else:
-            notice(lesson_download_message(auth.current_user()))
-        card_grid(plans, render_plan_card)
-    else:
-        notice("No lesson plans match these filters. Try a different course level or time range, or reset the filters.")
+    for start in range(0, len(LESSON_GENRES), 2):
+        columns = st.columns(2)
+        for column, genre in zip(columns, LESSON_GENRES[start:start + 2]):
+            count = sum(plan["genre"] == genre for plan in LESSON_PLANS)
+            noun = "lesson plan" if count == 1 else "lesson plans"
+            color = EXEMPLAR_GENRE_COLORS.get(genre, "#4B3A7A")
+            with column:
+                with card(f"lesson-category-{slug(genre)}"):
+                    st.markdown(
+                        f'<span class="badge" style="background:{color}">{esc(genre)}</span>',
+                        unsafe_allow_html=True,
+                    )
+                    st.write(LESSON_CATEGORY_DESCRIPTIONS[genre])
+                    st.caption(f"{count} {noun}")
+                    st.button(
+                        f"Browse {genre}",
+                        key=f"open_lesson_category_{slug(genre)}",
+                        type="primary",
+                        on_click=open_lesson_category,
+                        args=(genre,),
+                    )
 
 
 def rubric_total(rubric):
