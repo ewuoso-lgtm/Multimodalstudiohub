@@ -2539,8 +2539,8 @@ WEATHER_STATE = "IL"  # Default weather location when browser location is declin
 
 
 @st.cache_data(ttl=600, show_spinner=False)
-def fetch_temperature_fahrenheit(city, state, api_key, latitude=None, longitude=None):
-    """Fetch current Fahrenheit temperature by coordinates or city and state."""
+def fetch_weather(city, state, api_key, latitude=None, longitude=None):
+    """Fetch current Fahrenheit temperature, humidity, and condition."""
     params = {"appid": api_key, "units": "imperial"}
     if latitude is not None and longitude is not None:
         params.update({"lat": latitude, "lon": longitude})
@@ -2550,7 +2550,12 @@ def fetch_temperature_fahrenheit(city, state, api_key, latitude=None, longitude=
     try:
         with urlopen(url, timeout=5) as response:
             payload = json.loads(response.read().decode("utf-8"))
-        return round(float(payload["main"]["temp"]))
+        conditions = payload.get("weather") or [{}]
+        return {
+            "temperature": round(float(payload["main"]["temp"])),
+            "humidity": int(payload["main"]["humidity"]),
+            "condition": str(conditions[0].get("description") or "Unknown").title(),
+        }
     except (URLError, TimeoutError, KeyError, TypeError, ValueError, json.JSONDecodeError):
         return None
 
@@ -2672,13 +2677,21 @@ def greeting_weather_bar(user_name):
 
     city, state, latitude, longitude = weather_location_details(api_key)
     if api_key:
-        temperature = fetch_temperature_fahrenheit(
+        weather_data = fetch_weather(
             city, state, api_key, latitude=latitude, longitude=longitude
         )
-        if temperature is None and (city, state) != (WEATHER_CITY, WEATHER_STATE):
+        if weather_data is None and (city, state) != (WEATHER_CITY, WEATHER_STATE):
             city, state, latitude, longitude = WEATHER_CITY, WEATHER_STATE, None, None
-            temperature = fetch_temperature_fahrenheit(city, state, api_key)
-        weather = f"{temperature}°F" if temperature is not None else "Weather unavailable"
+            weather_data = fetch_weather(city, state, api_key)
+
+        if weather_data:
+            weather = (
+                f'{weather_data["temperature"]}°F · '
+                f'💧 {weather_data["humidity"]}% · '
+                f'{html.escape(weather_data["condition"])}'
+            )
+        else:
+            weather = "Weather unavailable"
     else:
         weather = "Weather setup pending"
 
