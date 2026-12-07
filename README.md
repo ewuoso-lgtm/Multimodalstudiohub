@@ -141,7 +141,7 @@ Lesson plans and rubrics can be downloaded in supported formats. Project Space a
 • The dark appearance interface or some page controls may need further visual refinement.
 
 ## Developers Documentation Guide
-For technical setup, deployment, code structure, and more detailed limitations, see the Developer Guide.
+For technical setup, deployment, code structure, and more detailed limitations, see [the Developer Guide](docs/dev_guide.md).
 
 ## Acknowledgments
 This project was developed for HCI 584 (Fall 2026). The project’s specs and early planning files are available in doc/Ewuoso_HCI5840_ProjectSpecs.pdf
