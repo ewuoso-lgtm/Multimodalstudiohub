@@ -1,34 +1,97 @@
-# Isaac Ewuoso_ Multimodalstudiohub
+# Multimodal Studio Hub: A User-Friendly Guide
 
-The Multimodal Hub Studio is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects. The website is a "making space"  not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.
+## Project Overview
+The Multimodal Studio Hub is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects. The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.
 
-
-# Multimodal Studio Hub
-
-A Streamlit app that helps college instructors and students find resources,
-browse exemplars, plan lessons, and use rubrics for multimodal projects.
-
-**Live app:** https://multimodalsh.streamlit.app
+## Live App Demo
+https://multimodalsh.streamlit.app
 
 ## Features of the current website prototype:
-- Search resources by keyword and genre
-- Browse student exemplars with instructor commentary
-- Lesson plans with objectives, timelines, and materials
-- Rubrics for common multimodal projects
-- Project space for refining multimodal projects ideas
-- Multimoodal Tutor Buddy to assist students in refining multimodal project ideas
+• Search resources by keyword and genre
+• Browse student exemplars with instructor commentary
+• Lesson plans with objectives, timelines, and materials
+• Rubrics for common multimodal projects
+• Project space for refining multimodal projects ideas
+• Multimoodal Tutor Buddy to assist students in refining multimodal project ideas
 
-## Implementation
-- Python & Streamlit: Web interface and application logic.
-- Groq API (openai/gpt-oss-20b): LLM-generated feedback for the Multimodal Tutor Buddy.
+## What Prospective Users Need to Know
+• If you’re using the hosted app, you only need a web browser:
+• Open Multimodal Studio Hub
+• You do not need to install Python or provide API keys to use the hosted site. If you want to run your own copy, follow the setup outlined below.
 
-## Run locally
-    pip install -r requirements.txt
-    streamlit run main.py
+## How to Run Your own Copy
+The project’s files do not pin an exact Python version. Python 3.12 is a suitable choice and recommended for a new local setup.
 
-## Project structure
-- `main.py`: the Streamlit app
-- `docs/`: architecture outline and interface layout
+Step 1: Install Python and download or clone the project from GitHub.
+Step 2: Open a terminal in the project folder.
+Step 3: Install the project packages:
+python -m pip install -r requirements.txt
+Step 4: Start the app:
+streamlit run app.py
+Step 5: Open the local address shown in the terminal.
 
-## Status
-Presence of a few placeholder contents. Real resources are currently being added.
+## Optional Setup for Your Own Copy
+The app can use API keys for extra features. You only need these if you run your own copy and want those features enabled. The site owner manages keys for the hosted app.
+
+Create .streamlit/secrets.toml in the project folder. Add only the keys for services you plan to use:
+```toml
+# Optional: enables feedback from Multimodal Tutor Buddy
+GROQ_API_KEY = "your-placeholder-groq-key"
+
+# Optional: shows Chicago weather and temperature
+OPENWEATHER_API_KEY = "your-placeholder-weather-key"
+
+# Optional for local use; needed for persistent hosted accounts and projects
+DATABASE_URL = "postgresql://username:password@your-database-host:5432/your-database"
+
+[app]
+base_url = "https://multimodalsh.streamlit.app"
+```
+
+Replace the example values with keys and details from the services you use. The example values above are not real credentials. Do not share or commit your secrets file.
+You do not need to create database tables yourself; the app creates its tables. For local use, it can fall back to a local database file. For a hosted copy where accounts and projects must persist, configure a persistent PostgreSQL database.
+
+## Use the Multimodal Studio Hub App
+Step 1: Open the hosted app or your local copy.
+Step 2: You may decide to “Sign Up” or “Continue as a Guest.” Note that continuing as a guest restricts the prospective user to the About page.
+Step 3: First create an account to sign in. During sign-up, choose the role that best describes you: Student or Instructor.
+Step 4: Follow the introductory steps shown after signing in.
+Step 5: Use the sidebar or page picker to open a section:
+o Home for an introduction and shortcuts.
+o Search Resources to find resources by keyword or genre.
+o Browse Exemplars to explore sample projects and instructor comments.
+o Lesson Plans to browse and download teaching plans.
+o Rubrics to review assessment criteria and download rubrics.
+o Project Space to create or join a collaborative project.
+o About for more information about the project.
+Step 6: In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
+Step 7: Use Reading preferences in the sidebar to adjust text size and appearance.
+
+## Project Collaboration and Content Management Features
+Lesson plans and rubrics can be downloaded in supported formats. Project Space also supports shared links, comments, and project content such as text, image links, video links, and CSV-based charts.
+
+## Optional Features and Keys
+• Multimodal Tutor Buddy needs a Groq API key. Without one, Tutor Buddy feedback is unavailable.
+• Weather and temperature need an OpenWeather API key. Without one, the greeting still appears, but the weather may show a setup message.
+• When using Tutor Buddy, avoid entering names or private information. Text submitted for feedback is sent to Groq.
+
+## Possible Error Messages and Quick Fixes
+| Possible error or issue | Quick fix |
+| --- | --- |
+| “Tutor Buddy is not configured yet” | The app owner needs to add GROQ_API_KEY to the app’s secrets. |
+| “Weather setup pending” | The app owner needs to add OPENWEATHER_API_KEY. Weather is optional. |
+| User sees weather set to Chicago | Go to the drop down menu “Weather Location,” enter a city and state, or request your browser location. If you allow location access, the coordinates are sent to OpenWeather to look up your city and weather. |
+| You can’t sign in, or account/project data disappears | The app owner may need to configure persistent database storage. For a hosted copy, this means setting DATABASE_URL to a persistent PostgreSQL database. |
+| A button or text is difficult to read in dark appearance | Switch to the light appearance from the sidebar while the display issue is addressed. |
+| A lesson video button appears crowded or overlaps another control | Try the page at a different browser width. If the issue continues, use the lesson content and other available links. |
+
+## Known Issues and limitations
+• The app is still being developed. Some content may be sample or placeholder material.
+• Project Space uses links for images and videos rather than hosting uploaded media.
+• The dark appearance interface or some page controls may need further visual refinement.
+
+## Developers Documentation Guide
+For technical setup, deployment, code structure, and more detailed limitations, see the Developer Guide.
+
+## Acknowledgments
+This project was developed for HCI 584 (Fall 2026). The project’s specs and early planning files are available in doc/Ewuoso_HCI5840_ProjectSpecs.pdf
