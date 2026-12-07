@@ -1,11 +1,11 @@
 # Multimodal Studio Hub: A User-Friendly Guide
 
 ## Project Overview
-The Multimodal Studio Hub is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects. 
+The Multimodal Studio Hub (MSH) is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects. 
 
 The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.
 
-### Live App Demo Multimodal Studio Hub (MSH)
+### Live App Demo of MSH
 https://multimodalsh.streamlit.app
 
 ### Features of the Current Website Prototype:
