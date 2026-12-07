@@ -3,10 +3,10 @@
 ## Project Overview
 The Multimodal Studio Hub is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects. The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.
 
-## Live App Demo Multimodal Studio Hub (MSH)
+### Live App Demo Multimodal Studio Hub (MSH)
 https://multimodalsh.streamlit.app
 
-## Features of the current website prototype:
+### Features of the Current Website Prototype:
 • Search resources by keyword and genre
 
 • Browse student exemplars with instructor commentary
@@ -29,22 +29,22 @@ https://multimodalsh.streamlit.app
 ## How to Run Your own Copy
 The project’s files do not pin an exact Python version. Python 3.12 is a suitable choice and recommended for a new local setup.
 
-## Step 1: 
+### Step 1: 
 Install Python and download or clone the project from GitHub.
 
-## Step 2: 
+### Step 2: 
 Open a terminal in the project folder.
 
-## Step 3: 
+### Step 3: 
 Install the project packages:
 
 python -m pip install -r requirements.txt
 
-## Step 4: 
+### Step 4: 
 Start the app:
 streamlit run app.py
 
-## Step 5: 
+### Step 5: 
 Open the local address shown in the terminal.
 
 ## Optional Setup for Your Own Copy
@@ -84,19 +84,26 @@ Follow the introductory steps shown after signing in.
 ## Step 5:
 Use the sidebar or page picker to open a section:
 
-o Home for an introduction and shortcuts.
+### Home 
+for an introduction and shortcuts.
 
-o Search Resources to find resources by keyword or genre.
+### Search Resources
+to find resources by keyword or genre.
 
-o Browse Exemplars to explore sample projects and instructor comments.
+### Browse Exemplars 
+to explore sample projects and instructor comments.
 
-o Lesson Plans to browse and download teaching plans.
+### Lesson Plans 
+to browse and download teaching plans.
 
-o Rubrics to review assessment criteria and download rubrics.
+### Rubrics 
+to review assessment criteria and download rubrics.
 
-o Project Space to create or join a collaborative project.
+### Project Space 
+to create or join a collaborative project.
 
-o About for more information about the website project.
+### About 
+for more information about the website project and the founder of the app.
 
 ## Step 6: 
 In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
