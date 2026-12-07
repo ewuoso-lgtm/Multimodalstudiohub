@@ -51,12 +51,17 @@ base_url = "https://multimodalsh.streamlit.app"
 Replace the example values with keys and details from the services you use. The example values above are not real credentials. Do not share or commit your secrets file.
 You do not need to create database tables yourself; the app creates its tables. For local use, it can fall back to a local database file. For a hosted copy where accounts and projects must persist, configure a persistent PostgreSQL database.
 
-## Use the Multimodal Studio Hub App
+## Using the Multimodal Studio Hub App
 Step 1: Open the hosted app or your local copy.
+
 Step 2: You may decide to “Sign Up” or “Continue as a Guest.” Note that continuing as a guest restricts the prospective user to the About page.
+
 Step 3: First create an account to sign in. During sign-up, choose the role that best describes you: Student or Instructor.
+
 Step 4: Follow the introductory steps shown after signing in.
+
 Step 5: Use the sidebar or page picker to open a section:
+
 o Home for an introduction and shortcuts.
 o Search Resources to find resources by keyword or genre.
 o Browse Exemplars to explore sample projects and instructor comments.
@@ -64,7 +69,9 @@ o Lesson Plans to browse and download teaching plans.
 o Rubrics to review assessment criteria and download rubrics.
 o Project Space to create or join a collaborative project.
 o About for more information about the project.
+
 Step 6: In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
+
 Step 7: Use Reading preferences in the sidebar to adjust text size and appearance.
 
 ## Project Collaboration and Content Management Features
@@ -72,7 +79,9 @@ Lesson plans and rubrics can be downloaded in supported formats. Project Space a
 
 ## Optional Features and Keys
 • Multimodal Tutor Buddy needs a Groq API key. Without one, Tutor Buddy feedback is unavailable.
+
 • Weather and temperature need an OpenWeather API key. Without one, the greeting still appears, but the weather may show a setup message.
+
 • When using Tutor Buddy, avoid entering names or private information. Text submitted for feedback is sent to Groq.
 
 ## Possible Error Messages and Quick Fixes
