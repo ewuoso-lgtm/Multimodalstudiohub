@@ -3,7 +3,7 @@
 ## Project Overview
 The Multimodal Studio Hub is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects. The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.
 
-## Live App Demo
+## Live App Demo Multimodal Studio Hub (MSH)
 https://multimodalsh.streamlit.app
 
 ## Features of the current website prototype:
@@ -29,18 +29,23 @@ https://multimodalsh.streamlit.app
 ## How to Run Your own Copy
 The project’s files do not pin an exact Python version. Python 3.12 is a suitable choice and recommended for a new local setup.
 
-Step 1: Install Python and download or clone the project from GitHub.
+## Step 1: 
+Install Python and download or clone the project from GitHub.
 
-Step 2: Open a terminal in the project folder.
+## Step 2: 
+Open a terminal in the project folder.
 
-Step 3: Install the project packages:
+## Step 3: 
+Install the project packages:
 
 python -m pip install -r requirements.txt
 
-Step 4: Start the app:
+## Step 4: 
+Start the app:
 streamlit run app.py
 
-Step 5: Open the local address shown in the terminal.
+## Step 5: 
+Open the local address shown in the terminal.
 
 ## Optional Setup for Your Own Copy
 The app can use API keys for extra features. You only need these if you run your own copy and want those features enabled. The site owner manages keys for the hosted app.
@@ -64,15 +69,20 @@ Replace the example values with keys and details from the services you use. The 
 You do not need to create database tables yourself; the app creates its tables. For local use, it can fall back to a local database file. For a hosted copy where accounts and projects must persist, configure a persistent PostgreSQL database.
 
 ## Using the Multimodal Studio Hub App
-Step 1: Open the hosted app or your local copy.
+## Step 1: 
+Open the hosted app or your local copy.
 
-Step 2: You may decide to “Sign Up” or “Continue as a Guest.” Note that continuing as a guest restricts the prospective user to the About page.
+## Step 2: 
+You may decide to “Sign Up” or “Continue as a Guest.” Note that continuing as a guest restricts the prospective user to the About page.
 
-Step 3: First create an account to sign in. During sign-up, choose the role that best describes you: Student or Instructor.
+## Step 3: 
+First create an account to sign in. During sign-up, choose the role that best describes you: Student or Instructor.
 
-Step 4: Follow the introductory steps shown after signing in.
+## Step 4: 
+Follow the introductory steps shown after signing in.
 
-Step 5: Use the sidebar or page picker to open a section:
+## Step 5:
+Use the sidebar or page picker to open a section:
 
 o Home for an introduction and shortcuts.
 
@@ -88,9 +98,11 @@ o Project Space to create or join a collaborative project.
 
 o About for more information about the project.
 
-Step 6: In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
+## Step 6: 
+In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
 
-Step 7: Use Reading preferences in the sidebar to adjust text size and appearance.
+## Step 7: 
+Use Reading preferences in the sidebar to adjust text size and appearance.
 
 ## Project Collaboration and Content Management Features
 Lesson plans and rubrics can be downloaded in supported formats. Project Space also supports shared links, comments, and project content such as text, image links, video links, and CSV-based charts.
@@ -103,7 +115,7 @@ Lesson plans and rubrics can be downloaded in supported formats. Project Space a
 • When using Tutor Buddy, avoid entering names or private information. Text submitted for feedback is sent to Groq.
 
 ## Possible Error Messages and Quick Fixes
-| Possible error or issue | Quick fix |
+| Possible Error or Issue | Quick Fix |
 | --- | --- |
 | “Tutor Buddy is not configured yet” | The app owner needs to add GROQ_API_KEY to the app’s secrets. |
 | “Weather setup pending” | The app owner needs to add OPENWEATHER_API_KEY. Weather is optional. |
