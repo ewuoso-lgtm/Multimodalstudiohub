@@ -96,7 +96,7 @@ o Rubrics to review assessment criteria and download rubrics.
 
 o Project Space to create or join a collaborative project.
 
-o About for more information about the project.
+o About for more information about the website project.
 
 ## Step 6: 
 In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
