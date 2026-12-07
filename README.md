@@ -8,26 +8,38 @@ https://multimodalsh.streamlit.app
 
 ## Features of the current website prototype:
 • Search resources by keyword and genre
+
 • Browse student exemplars with instructor commentary
+
 • Lesson plans with objectives, timelines, and materials
+
 • Rubrics for common multimodal projects
+
 • Project space for refining multimodal projects ideas
+
 • Multimoodal Tutor Buddy to assist students in refining multimodal project ideas
 
 ## What Prospective Users Need to Know
 • If you’re using the hosted app, you only need a web browser:
+
 • Open Multimodal Studio Hub
+
 • You do not need to install Python or provide API keys to use the hosted site. If you want to run your own copy, follow the setup outlined below.
 
 ## How to Run Your own Copy
 The project’s files do not pin an exact Python version. Python 3.12 is a suitable choice and recommended for a new local setup.
 
 Step 1: Install Python and download or clone the project from GitHub.
+
 Step 2: Open a terminal in the project folder.
+
 Step 3: Install the project packages:
+
 python -m pip install -r requirements.txt
+
 Step 4: Start the app:
 streamlit run app.py
+
 Step 5: Open the local address shown in the terminal.
 
 ## Optional Setup for Your Own Copy
@@ -63,11 +75,17 @@ Step 4: Follow the introductory steps shown after signing in.
 Step 5: Use the sidebar or page picker to open a section:
 
 o Home for an introduction and shortcuts.
+
 o Search Resources to find resources by keyword or genre.
+
 o Browse Exemplars to explore sample projects and instructor comments.
+
 o Lesson Plans to browse and download teaching plans.
+
 o Rubrics to review assessment criteria and download rubrics.
+
 o Project Space to create or join a collaborative project.
+
 o About for more information about the project.
 
 Step 6: In Project Space, use the access granted to you to view, comment on, or edit a project. Managers can manage project members and sharing links.
@@ -96,7 +114,9 @@ Lesson plans and rubrics can be downloaded in supported formats. Project Space a
 
 ## Known Issues and limitations
 • The app is still being developed. Some content may be sample or placeholder material.
+
 • Project Space uses links for images and videos rather than hosting uploaded media.
+
 • The dark appearance interface or some page controls may need further visual refinement.
 
 ## Developers Documentation Guide
