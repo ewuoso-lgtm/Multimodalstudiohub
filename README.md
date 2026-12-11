@@ -52,7 +52,7 @@ Open the local address shown in the terminal.
 ## Optional Setup for Your Own Copy
 The app can use API keys for extra features. You only need these if you run your own copy and want those features enabled. The site owner manages keys for the hosted app.
 
-Create a .streamlit/secrets.toml in the project folder based on the file shown below. Add only the keys for services you plan to use:
+Create .streamlit/secrets.toml in the project folder based on the file shown below. Add only the keys for services you plan to use:
 ```toml
 # Optional: enables feedback from Multimodal Tutor Buddy
 GROQ_API_KEY = "your-placeholder-groq-key"
