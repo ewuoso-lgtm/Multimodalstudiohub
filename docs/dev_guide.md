@@ -37,7 +37,7 @@ This current prototype includes:
 
 ## 3. Installation and Deployment Overview
 
-The app is built with Python and Streamlit. The repository does not pin a specific Python version; therefore, Python 3.12 is a reasonable development choice for new users. Dependencies are listed in `requirements.txt`.
+The app is built with Python and Streamlit. The repository does not pin a specific Python version; therefore, Python 3.12 or newer is a reasonable development choice for new users. Dependencies are listed in `requirements.txt`.
 
 For local development:
 
