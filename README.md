@@ -29,7 +29,7 @@ https://multimodalsh.streamlit.app
 • You do not need to install Python or provide API keys to use the hosted site. If you want to run your own copy, follow the setup outlined below.
 
 ## How to Run Your own Copy
-The project’s files do not pin an exact Python version. Python 3.12 is a suitable choice and recommended for a new local setup.
+The project’s files do not pin an exact Python version. Python 3.12 or newer is a suitable choice and recommended for a new local setup.
 
 ### Step 1: 
 Install Python and download or clone the project from GitHub.
