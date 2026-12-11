@@ -394,7 +394,21 @@ After creating an account, copy your API key and replace the placeholder value b
 If you do not provide a key, the weather feature will be disabled, but the rest of the application will continue to work normally.
 
 ```toml
-GROQ_API_KEY = "replace-with-your-groq-key"
+GROQ_API_KEY = "your-groq-api-key"
+```
+
+Multimodal Tutor Buddy uses the Groq AI service to generate feedback and tutoring responses.
+
+Before running the app, create a free Groq account and generate an API key at:
+[https://console.groq.com/](https://console.groq.com/)
+
+Then replace the placeholder value with your key:
+
+`GROQ_API_KEY="your-groq-api-key"`
+
+Without a valid Groq API key, Tutor Buddy feedback features will not function.
+
+```toml
 OPENWEATHER_API_KEY = "your-api-key-here"
 DATABASE_URL = "postgresql://username:password@host:5432/database"
 
