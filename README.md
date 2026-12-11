@@ -69,7 +69,6 @@ Then replace the placeholder value with your key:
 
 Without a valid Groq API key, Tutor Buddy feedback features will not function.
 
-```toml
 Optional: Display current weather and temperature in Chicago.
 
 To enable this feature, obtain a free API key from OpenWeather: [https://openweathermap.org/api](https://openweathermap.org/api)
@@ -79,6 +78,8 @@ After creating an account, copy your API key and replace the placeholder value b
 `OPENWEATHER_API_KEY="your-api-key-here"`
 
 If you do not provide a key, the weather feature will be disabled, but the rest of the application will continue to work normally.
+
+```toml
 OPENWEATHER_API_KEY = "your-api-key-here"
 
 # Optional for local use; needed for persistent hosted accounts and projects
