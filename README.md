@@ -55,8 +55,21 @@ The app can use API keys for extra features. You only need these if you run your
 Create .streamlit/secrets.toml in the project folder based on the file shown below. Add only the keys for services you plan to use:
 ```toml
 # Optional: enables feedback from Multimodal Tutor Buddy
-GROQ_API_KEY = "your-placeholder-groq-key"
+GROQ_API_KEY = "your-groq-api-key"
+```
 
+Multimodal Tutor Buddy uses the Groq AI service to generate feedback and tutoring responses.
+
+Before running the app, create a free Groq account and generate an API key at:
+[https://console.groq.com/](https://console.groq.com/)
+
+Then replace the placeholder value with your key:
+
+`GROQ_API_KEY="your-groq-api-key"`
+
+Without a valid Groq API key, Tutor Buddy feedback features will not function.
+
+```toml
 Optional: Display current weather and temperature in Chicago.
 
 To enable this feature, obtain a free API key from OpenWeather: [https://openweathermap.org/api](https://openweathermap.org/api)
