@@ -101,8 +101,15 @@ Open the hosted app or your local copy.
 ## Step 2: 
 You may decide to “Sign Up” or “Continue as a Guest.” Note that continuing as a guest restricts the prospective user to the About page.
 
+<img width="1075" height="1003" alt="Screenshot 2026-12-13 at 8 28 04 PM" src="https://github.com/user-attachments/assets/5cd07a71-9464-404d-8289-9540b4b067b0" />
+
+<img width="1098" height="521" alt="Screenshot 2026-12-13 at 8 45 32 PM" src="https://github.com/user-attachments/assets/db9858df-c512-4166-a4ec-62b3f25e6352" />
+
 ## Step 3: 
 First create an account to sign in. During sign-up, choose the role that best describes you: Student or Instructor.
+
+<img width="1125" height="557" alt="Screenshot 2026-12-13 at 8 33 08 PM" src="https://github.com/user-attachments/assets/90985479-aa14-4019-8bfb-451b06adef6a" />
+
 
 ## Step 4: 
 Follow the introductory steps shown after signing in.
