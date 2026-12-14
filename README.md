@@ -95,6 +95,8 @@ You do not need to create database tables yourself; the app creates its tables. 
 ## Using the Multimodal Studio Hub App
 ## Step 1: 
 Open the hosted app or your local copy.
+<img width="1080" height="463" alt="Screenshot 2026-12-13 at 8 53 20 PM" src="https://github.com/user-attachments/assets/ee4362bd-7734-40bd-9df4-e81987871a86" />
+
 
 ## Step 2: 
 You may decide to “Sign Up” or “Continue as a Guest.” Note that continuing as a guest restricts the prospective user to the About page.
