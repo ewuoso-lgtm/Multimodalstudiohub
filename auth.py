@@ -495,7 +495,66 @@ def render_signup_form():
     st.rerun()
 
 
+def _login_sound_browser_control(action):
+    """Prepare the login sound during the click gesture, then play or stop it after auth."""
+    sound_path = Path(__file__).resolve().parent / "assets" / "login-success.mp3.b64"
+    sound_data = ""
+    if not st.session_state.get("_login_sound_source_sent", False) and sound_path.is_file():
+        sound_data = sound_path.read_text(encoding="ascii").strip()
+
+    script = """
+    <script>
+    try {
+      const appWindow = window.parent;
+      const appDocument = appWindow.document;
+      const sourceData = "__LOGIN_SOUND_DATA__";
+      if (sourceData) {
+        appWindow.__mshLoginSoundSource = "data:audio/mpeg;base64," + sourceData;
+      }
+
+      if (!appWindow.__mshLoginSoundCaptureInstalled) {
+        appWindow.__mshLoginSoundCaptureInstalled = true;
+        appDocument.addEventListener("click", (event) => {
+          if (!event.target.closest(".st-key-li_submit")) return;
+          const audio = new appWindow.Audio(appWindow.__mshLoginSoundSource);
+          audio.preload = "auto";
+          audio.loop = true;
+          audio.muted = true;
+          appWindow.__mshLoginSoundAudio = audio;
+          audio.play().catch(() => {});
+        }, true);
+      }
+
+      const action = "__LOGIN_SOUND_ACTION__";
+      const audio = appWindow.__mshLoginSoundAudio;
+      if (audio && action === "play") {
+        audio.loop = false;
+        audio.currentTime = 0;
+        audio.muted = false;
+        audio.play().catch(() => {});
+        appWindow.__mshLoginSoundAudio = null;
+      } else if (audio && action === "stop") {
+        audio.pause();
+        audio.currentTime = 0;
+        appWindow.__mshLoginSoundAudio = null;
+      }
+    } catch (error) {
+      // The Streamlit component sandbox may block access to the parent page.
+    }
+    </script>
+    """
+    components.html(
+        script.replace("__LOGIN_SOUND_DATA__", sound_data).replace(
+            "__LOGIN_SOUND_ACTION__", action
+        ),
+        height=0,
+    )
+    if sound_data:
+        st.session_state["_login_sound_source_sent"] = True
+
+
 def render_login_form():
+    _login_sound_browser_control("wait")
     with st.form("login_form"):
         st.caption("Enter the user ID you chose when you created your account.")
         user_id = st.text_input(
@@ -537,12 +596,14 @@ def render_login_form():
     if status == "ok":
         log_in(user["id"])
         st.session_state["login_notice"] = "Welcome Back! 👍"
-        st.session_state["_login_success_sound_pending"] = True
+        _login_sound_browser_control("play")
         st.rerun()
     elif status == "locked":
+        _login_sound_browser_control("stop")
         minutes = max(1, int((user["locked_until"] - time.time()) // 60) + 1)
         st.error(f"Too many failed attempts. Please try again in about {minutes} minutes. 👎")
     else:
+        _login_sound_browser_control("stop")
         st.error("Incorrect user ID or password. 👎")
 
 
