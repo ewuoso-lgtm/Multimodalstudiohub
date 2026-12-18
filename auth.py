@@ -500,7 +500,7 @@ def _login_sound_browser_control(action):
     sound_path = Path(__file__).resolve().parent / "assets" / "login-success.mp3.b64"
     sound_data = ""
     if not st.session_state.get("_login_sound_source_sent", False) and sound_path.is_file():
-        sound_data = sound_path.read_text(encoding="ascii").replace("\\n", "").replace("\\r", "").strip()
+        sound_data = sound_path.read_text(encoding="ascii").replace("\n", "").replace("\r", "").strip()
 
     script = """
     <script>
