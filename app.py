@@ -3339,6 +3339,12 @@ def main():
             label_visibility="collapsed",
             on_change=sync_sidebar_navigation,
         )
+        st.toggle(
+            "Sound effects",
+            value=True,
+            key="sound_effects_enabled",
+            help="Play the transition sound when you switch between major pages.",
+        )
 
         if not guest_mode:
             st.divider()
@@ -3404,7 +3410,21 @@ def main():
             st.session_state["nav"] = "Home"
             st.session_state["top_nav"] = "Home"
             selected_page = "Home"
+        previous_page = st.session_state.get("_last_main_page")
         PAGES[selected_page]()
+        if (
+            previous_page is not None
+            and previous_page != selected_page
+            and st.session_state.get("sound_effects_enabled", True)
+        ):
+            sound_path = Path(__file__).resolve().parent / "assets" / "page-transition.mp3.b64"
+            if sound_path.is_file():
+                sound_b64 = sound_path.read_text(encoding="ascii").strip()
+                components.html(
+                    f'<audio autoplay><source src="data:audio/mpeg;base64,{sound_b64}" type="audio/mpeg"></audio>',
+                    height=0,
+                )
+        st.session_state["_last_main_page"] = selected_page
     render_copyright_footer()
 
     # Apply Streamlit 1.68 widget surfaces after page rendering. Radio options are
