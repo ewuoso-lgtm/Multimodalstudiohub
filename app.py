@@ -3412,15 +3412,6 @@ def main():
             selected_page = "Home"
         PAGES[selected_page]()
 
-    if st.session_state.pop("_login_success_sound_pending", False):
-        login_sound_path = Path(__file__).resolve().parent / "assets" / "login-success.mp3.b64"
-        if login_sound_path.is_file():
-            login_sound_b64 = login_sound_path.read_text(encoding="ascii").strip()
-            components.html(
-                f'<audio autoplay><source src="data:audio/mpeg;base64,{login_sound_b64}" type="audio/mpeg"></audio>',
-                height=0,
-            )
-
     render_copyright_footer()
 
     # Apply Streamlit 1.68 widget surfaces after page rendering. Radio options are
