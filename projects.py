@@ -1032,125 +1032,132 @@ def render_multimodal_tutor_buddy():
         label_visibility="collapsed",
     )
 
-    with st.expander("Feedback stages", expanded=True):
-        st.markdown("**1. Check your core message**")
-        with st.form("tutor_core_feedback_form"):
-            st.markdown("**Optional: your intended takeaway**")
-            st.caption("What do you want readers or viewers to think, feel, or do after encountering your work?")
-            author_intent = st.text_area(
-                "Intended takeaway (optional)",
-                max_chars=500,
-                key="tutor_author_intent",
-                label_visibility="collapsed",
-            )
-            submit_core = st.form_submit_button("Check my core message")
-        if submit_core:
-            if not source_mode.strip() or not source_summary.strip() or not learner_core.strip():
-                st.warning("Complete the current format, original work summary, and core message first.")
-            else:
-                _run_tutor_feedback(
-                    "tutor_core_feedback",
-                    tutor.core_message_feedback,
-                    source_mode,
-                    source_summary,
-                    learner_core,
-                    author_intent or None,
-                )
-        _show_tutor_feedback("tutor_core_feedback")
+    if st.button("Feedback stages", key="open_tutor_feedback_dialog"):
+        show_tutor_feedback_dialog(source_mode, target_mode, source_summary, learner_core)
 
-        st.markdown("**2. Plan the change to your new format**")
-        with st.form("tutor_plan_feedback_form"):
-            st.markdown("**Your adaptation plan**")
-            st.caption("Describe what you will keep, leave out, or add as you adapt the work for the new format.")
-            learner_plan = st.text_area(
-                "Adaptation plan",
-                max_chars=tutor.MAX_LEARNER_CHARS,
-                key="tutor_learner_plan",
-                label_visibility="collapsed",
+@st.dialog("Feedback stages", width="large")
+def show_tutor_feedback_dialog(source_mode, target_mode, source_summary, learner_core):
+    st.markdown("**1. Check your core message**")
+    with st.form("tutor_core_feedback_form"):
+        st.markdown("**Optional: your intended takeaway**")
+        st.caption("What do you want readers or viewers to think, feel, or do after encountering your work?")
+        author_intent = st.text_area(
+            "Intended takeaway (optional)",
+            max_chars=500,
+            key="tutor_author_intent",
+            label_visibility="collapsed",
+        )
+        submit_core = st.form_submit_button("Check my core message")
+    if submit_core:
+        if not source_mode.strip() or not source_summary.strip() or not learner_core.strip():
+            st.warning("Complete the current format, original work summary, and core message first.")
+        else:
+            _run_tutor_feedback(
+                "tutor_core_feedback",
+                tutor.core_message_feedback,
+                source_mode,
+                source_summary,
+                learner_core,
+                author_intent or None,
             )
-            submit_plan = st.form_submit_button("Review my adaptation plan")
-        if submit_plan:
-            if not source_mode.strip() or not source_summary.strip() or not learner_core.strip() or not learner_plan.strip():
-                st.warning("Complete the current format, original work summary, core message, and adaptation plan first.")
-            else:
-                _run_tutor_feedback(
-                    "tutor_plan_feedback",
-                    tutor.transduction_plan_feedback,
-                    source_mode,
-                    target_mode,
-                    learner_core,
-                    learner_plan,
-                )
-        _show_tutor_feedback("tutor_plan_feedback")
+    _show_tutor_feedback("tutor_core_feedback")
 
-        st.markdown("**3. Explain one design choice**")
-        with st.form("tutor_rationale_feedback_form"):
-            st.markdown("**Design choice**")
-            st.caption("Name one specific choice, such as narration, color, image, pacing, or layout.")
-            design_choice = st.text_input(
-                "Design choice",
-                max_chars=500,
-                key="tutor_design_choice",
-                label_visibility="collapsed",
+    st.markdown("**2. Plan the change to your new format**")
+    with st.form("tutor_plan_feedback_form"):
+        st.markdown("**Your adaptation plan**")
+        st.caption("Describe what you will keep, leave out, or add as you adapt the work for the new format.")
+        learner_plan = st.text_area(
+            "Adaptation plan",
+            max_chars=tutor.MAX_LEARNER_CHARS,
+            key="tutor_learner_plan",
+            label_visibility="collapsed",
+        )
+        submit_plan = st.form_submit_button("Review my adaptation plan")
+    if submit_plan:
+        if not source_mode.strip() or not source_summary.strip() or not learner_core.strip() or not learner_plan.strip():
+            st.warning("Complete the current format, original work summary, core message, and adaptation plan first.")
+        else:
+            _run_tutor_feedback(
+                "tutor_plan_feedback",
+                tutor.transduction_plan_feedback,
+                source_mode,
+                target_mode,
+                learner_core,
+                learner_plan,
             )
-            st.markdown("**Reason for your choice**")
-            st.caption("Explain how this choice supports your core message, audience, or new format.")
-            rationale = st.text_area(
-                "Reason for your choice",
-                max_chars=tutor.MAX_LEARNER_CHARS,
-                key="tutor_design_rationale",
-                label_visibility="collapsed",
-            )
-            submit_rationale = st.form_submit_button("Review my design choice")
-        if submit_rationale:
-            if not learner_core.strip() or not design_choice.strip() or not rationale.strip():
-                st.warning("Enter your core message, one design choice, and the reason for it first.")
-            else:
-                _run_tutor_feedback(
-                    "tutor_rationale_feedback",
-                    tutor.design_rationale_feedback,
-                    target_mode,
-                    learner_core,
-                    design_choice,
-                    rationale,
-                )
-        _show_tutor_feedback("tutor_rationale_feedback")
+    _show_tutor_feedback("tutor_plan_feedback")
 
-        st.markdown("**4. Review a draft or project description**")
-        with st.form("tutor_draft_feedback_form"):
-            st.markdown("**Draft description or transcript**")
-            st.caption("Describe or transcribe your draft. You may describe a storyboard, layout, image, or audio plan; the Tutor Buddy reviews text and does not inspect image or audio files directly.")
-            draft_description = st.text_area(
-                "Draft description or transcript",
-                max_chars=tutor.MAX_LEARNER_CHARS,
-                key="tutor_draft_description",
-                label_visibility="collapsed",
+    st.markdown("**3. Explain one design choice**")
+    with st.form("tutor_rationale_feedback_form"):
+        st.markdown("**Design choice**")
+        st.caption("Name one specific choice, such as narration, color, image, pacing, or layout.")
+        design_choice = st.text_input(
+            "Design choice",
+            max_chars=500,
+            key="tutor_design_choice",
+            label_visibility="collapsed",
+        )
+        st.markdown("**Reason for your choice**")
+        st.caption("Explain how this choice supports your core message, audience, or new format.")
+        rationale = st.text_area(
+            "Reason for your choice",
+            max_chars=tutor.MAX_LEARNER_CHARS,
+            key="tutor_design_rationale",
+            label_visibility="collapsed",
+        )
+        submit_rationale = st.form_submit_button("Review my design choice")
+    if submit_rationale:
+        if not learner_core.strip() or not design_choice.strip() or not rationale.strip():
+            st.warning("Enter your core message, one design choice, and the reason for it first.")
+        else:
+            _run_tutor_feedback(
+                "tutor_rationale_feedback",
+                tutor.design_rationale_feedback,
+                target_mode,
+                learner_core,
+                design_choice,
+                rationale,
             )
-            st.markdown("**Feedback focus**")
-            st.caption("Choose all lenses for broad feedback, or select one lens to focus the review.")
-            lens_options = ["All lenses", *tutor.LENSES.keys()]
-            focus_choice = st.selectbox(
-                "Feedback focus",
-                options=lens_options,
-                key="tutor_draft_focus",
-                format_func=lambda focus: focus.replace("_", " ").title(),
-                label_visibility="collapsed",
+    _show_tutor_feedback("tutor_rationale_feedback")
+
+    st.markdown("**4. Review a draft or project description**")
+    with st.form("tutor_draft_feedback_form"):
+        st.markdown("**Draft description or transcript**")
+        st.caption("Describe or transcribe your draft. You may describe a storyboard, layout, image, or audio plan; the Tutor Buddy reviews text and does not inspect image or audio files directly.")
+        draft_description = st.text_area(
+            "Draft description or transcript",
+            max_chars=tutor.MAX_LEARNER_CHARS,
+            key="tutor_draft_description",
+            label_visibility="collapsed",
+        )
+        st.markdown("**Feedback focus**")
+        st.caption("Choose all lenses for broad feedback, or select one lens to focus the review.")
+        lens_options = ["All lenses", *tutor.LENSES.keys()]
+        focus_choice = st.selectbox(
+            "Feedback focus",
+            options=lens_options,
+            key="tutor_draft_focus",
+            format_func=lambda focus: focus.replace("_", " ").title(),
+            label_visibility="collapsed",
+        )
+        submit_draft = st.form_submit_button("Review my draft")
+    if submit_draft:
+        if not source_mode.strip() or not source_summary.strip() or not learner_core.strip() or not draft_description.strip():
+            st.warning("Complete the current format, original work summary, core message, and draft description first.")
+        else:
+            _run_tutor_feedback(
+                "tutor_draft_feedback",
+                tutor.draft_feedback,
+                source_mode,
+                target_mode,
+                learner_core,
+                draft_description,
+                None if focus_choice == "All lenses" else focus_choice,
             )
-            submit_draft = st.form_submit_button("Review my draft")
-        if submit_draft:
-            if not source_mode.strip() or not source_summary.strip() or not learner_core.strip() or not draft_description.strip():
-                st.warning("Complete the current format, original work summary, core message, and draft description first.")
-            else:
-                _run_tutor_feedback(
-                    "tutor_draft_feedback",
-                    tutor.draft_feedback,
-                    source_mode,
-                    target_mode,
-                    learner_core,
-                    draft_description,
-                    None if focus_choice == "All lenses" else focus_choice,
-                )
-        _show_tutor_feedback("tutor_draft_feedback")
+    _show_tutor_feedback("tutor_draft_feedback")
+    if st.button("Close", use_container_width=True, key="close_tutor_feedback_dialog"):
+        st.rerun()
+
 
 def _toggle_session_flag(state_key):
     """Toggle a page visibility flag before Streamlit rerenders its widgets."""
