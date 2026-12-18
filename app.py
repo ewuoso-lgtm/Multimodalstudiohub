@@ -1178,6 +1178,29 @@ def render_related_resources(source_kind, genre, source_title):
 # ---------------------------------------------------------------------------
 # 5. PAGE FUNCTIONS
 # ---------------------------------------------------------------------------
+@st.dialog("Explore the modes")
+def show_multimodal_modes_dialog():
+    st.markdown("Learn how different modes can help shape a multimodal project.")
+    with st.container(border=True):
+        st.markdown("**Text**")
+        st.write("Written language helps organize ideas and communicate through words and structure.")
+    with st.container(border=True):
+        st.markdown("**Video**")
+        st.write("Combines moving images, sound, and possibly text to convey ideas or tell a story.")
+    with st.container(border=True):
+        st.markdown("**Interactive media**")
+        st.write("Lets the audience explore, navigate, or participate in the project.")
+    with st.container(border=True):
+        st.markdown("**Sound**")
+        st.write("Uses voice, music, and other audio to communicate through listening.")
+
+    got_it_col, close_col = st.columns(2)
+    if got_it_col.button("Got it", type="primary", use_container_width=True, key="modes_got_it"):
+        st.rerun()
+    if close_col.button("Close", use_container_width=True, key="modes_close"):
+        st.rerun()
+
+
 def page_home():
     # Who is signed in decides the greeting, the hero buttons, and the order of the start-here cards
     user = auth.current_user()
@@ -1300,6 +1323,9 @@ Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Mu
         f'<div class="lead">{esc(intro_paragraph_two)}</div>',
         unsafe_allow_html=True,
     )
+    if st.button("Explore the modes", key="home_explore_modes"):
+        show_multimodal_modes_dialog()
+
     st.header("Start here")
     links = [
         ("Lesson Plans", "Plan a session", "Open ready-to-adapt plans with timelines and materials."),
@@ -2473,33 +2499,6 @@ def show_welcome_splash():
       <p>Explore resources for creating, teaching, and learning through text, audio, video, and interactive media.</p>
     </div>
     """)
-
-    components.html(
-        """
-        <button type="button" onclick="askAboutMultimodalModes()" style="
-          padding: 12px 22px; border: 2px solid #2D1E4F; border-radius: 999px;
-          background: #FFFFFF; color: #2D1E4F; font: 600 16px system-ui; cursor: pointer;">
-          Explore the modes
-        </button>
-        <script>
-          function askAboutMultimodalModes() {
-            const message = [
-              "Text: Written language helps organize ideas and communicate through words and structure.",
-              "Video: Combines moving images, sound, and possibly text to convey ideas or tell a story.",
-              "Interactive media: Lets the audience explore, navigate, or participate in the project.",
-              "Sound: Uses voice, music, and other audio to communicate through listening.",
-              "",
-              "Which mode would you like to learn more about?"
-            ].join("\\n");
-
-            const response = window.prompt(message);
-            if (response === null) return;
-            console.log(response);
-          }
-        </script>
-        """,
-        height=58,
-    )
 
     # Show the video immediately with its swivel landing animation; reveal the button two seconds later.
     intro_video = Path("assets/welcome-intro.mp4")
