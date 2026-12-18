@@ -3410,21 +3410,7 @@ def main():
             st.session_state["nav"] = "Home"
             st.session_state["top_nav"] = "Home"
             selected_page = "Home"
-        previous_page = st.session_state.get("_last_main_page")
         PAGES[selected_page]()
-        if (
-            previous_page is not None
-            and previous_page != selected_page
-            and st.session_state.get("sound_effects_enabled", True)
-        ):
-            sound_path = Path(__file__).resolve().parent / "assets" / "page-transition.mp3.b64"
-            if sound_path.is_file():
-                sound_b64 = sound_path.read_text(encoding="ascii").strip()
-                components.html(
-                    f'<audio autoplay><source src="data:audio/mpeg;base64,{sound_b64}" type="audio/mpeg"></audio>',
-                    height=0,
-                )
-        st.session_state["_last_main_page"] = selected_page
     render_copyright_footer()
 
     # Apply Streamlit 1.68 widget surfaces after page rendering. Radio options are
@@ -3755,6 +3741,61 @@ def main():
             </style>
             """,
             unsafe_allow_html=True,
+        )
+
+    # Install a page-navigation sound handler in the parent document so audio.play()
+    # runs directly from the user's navigation click (required by browser autoplay policies).
+    sound_path = Path(__file__).resolve().parent / "assets" / "page-transition.mp3.b64"
+    if sound_path.is_file():
+        sound_b64 = sound_path.read_text(encoding="ascii").strip()
+        sound_config = json.dumps({
+            "enabled": bool(st.session_state.get("sound_effects_enabled", True)),
+            "currentPage": st.session_state.get("nav", "Home"),
+            "pages": list(PAGES.keys()),
+            "source": f"data:audio/mpeg;base64,{sound_b64}",
+        })
+        components.html(
+            """
+            <script>
+            try {
+              const appWindow = window.parent;
+              const appDocument = appWindow.document;
+              const config = __MSH_SOUND_CONFIG__;
+              appWindow.__mshSoundConfig = config;
+              appWindow.__mshSoundPage = config.currentPage;
+
+              if (!appWindow.__mshSoundNavigationInstalled) {
+                appWindow.__mshSoundNavigationInstalled = true;
+
+                appDocument.addEventListener("click", (event) => {
+                  const nav = event.target.closest(".st-key-nav, .st-key-top_nav");
+                  if (!nav) return;
+                  const option = event.target.closest('[role="radio"], label') || event.target;
+                  const label = (option.innerText || option.textContent || "").trim();
+                  const currentConfig = appWindow.__mshSoundConfig;
+                  const nextPage = currentConfig.pages.find((page) => label.includes(page));
+                  if (!nextPage || nextPage === appWindow.__mshSoundPage) return;
+
+                  appWindow.__mshSoundPage = nextPage;
+                  if (!currentConfig.enabled) return;
+                  const audio = new appWindow.Audio(currentConfig.source);
+                  audio.volume = 0.65;
+                  audio.play().catch(() => {});
+                }, true);
+
+                appDocument.addEventListener("change", (event) => {
+                  const toggle = event.target.closest(".st-key-sound_effects_enabled");
+                  if (toggle && event.target.type === "checkbox") {
+                    appWindow.__mshSoundConfig.enabled = event.target.checked;
+                  }
+                }, true);
+              }
+            } catch (error) {
+              // The Streamlit component sandbox may block access to the parent page.
+            }
+            </script>
+            """.replace("__MSH_SOUND_CONFIG__", sound_config),
+            height=0,
         )
 
     # Show a brief click ring across the Streamlit app.
