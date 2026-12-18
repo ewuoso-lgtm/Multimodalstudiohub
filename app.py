@@ -2578,6 +2578,24 @@ def show_welcome_splash():
 
     st.markdown('<div style="height: 8rem;"></div>', unsafe_allow_html=True)
     time.sleep(2)
+    st.markdown(
+        """
+        <style>
+        .st-key-welcome_begin button,
+        .st-key-welcome_learn_more button {
+            min-height: 72px !important;
+            padding: 22px 36px !important;
+            font-size: 1.5rem !important;
+            line-height: 1.2 !important;
+        }
+        .st-key-welcome_begin button p,
+        .st-key-welcome_learn_more button p {
+            font-size: 1.5rem !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     with st.container(horizontal=True, horizontal_alignment="center", gap="medium"):
         if st.button(
             "Returning? Sign in",
