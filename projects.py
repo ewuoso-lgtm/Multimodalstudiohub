@@ -1157,6 +1157,23 @@ def _toggle_session_flag(state_key):
     st.session_state[state_key] = not st.session_state.get(state_key, False)
 
 
+@st.dialog("Using the Multimodal Tutor Buddy")
+def show_tutor_buddy_guide_dialog():
+    st.markdown("""
+1. **Set up your project:** Choose the original and target modes, summarize your original work, and describe the core message you want to carry forward.
+2. **Check your core message:** Get feedback on whether you identified the purpose, audience, main claim, and essential supporting material.
+3. **Review your transduction plan:** Describe what you will keep, leave out, and gain in the new mode.
+4. **Explain a design choice:** Name one choice and why it fits your message, audience, or target mode.
+5. **Review your draft:** Describe or transcribe your draft and request feedback across all lenses or focus on one.
+    """)
+    st.caption(
+        "The Tutor Buddy offers formative suggestions, not a finished assignment. "
+        "Avoid including names or sensitive personal information."
+    )
+    if st.button("Close", use_container_width=True, key="close_tutor_buddy_guide_dialog"):
+        st.rerun()
+
+
 def render_projects_page(user):
     """The body of the Project Spaces sidebar page."""
     init_db()
@@ -1201,8 +1218,6 @@ def render_projects_page(user):
 
     buddy_is_open = st.session_state.get("show_multimodal_tutor_buddy", False)
     buddy_label = "Hide Multimodal Tutor Buddy" if buddy_is_open else "Design with the Multimodal Tutor Buddy"
-    guide_is_open = st.session_state.get("show_tutor_buddy_guide", False)
-    guide_label = "Hide Tutor Buddy Guide" if guide_is_open else "Using the Multimodal Tutor Buddy"
     _, buddy_col, guide_col, _ = st.columns([1, 2, 2, 1])
     buddy_col.button(
         buddy_label,
@@ -1211,25 +1226,12 @@ def render_projects_page(user):
         args=("show_multimodal_tutor_buddy",),
         use_container_width=True,
     )
-    guide_col.button(
-        guide_label,
+    if guide_col.button(
+        "Using the Multimodal Tutor Buddy",
         key="toggle_tutor_buddy_guide_button",
-        on_click=_toggle_session_flag,
-        args=("show_tutor_buddy_guide",),
         use_container_width=True,
-    )
-
-    if st.session_state.get("show_tutor_buddy_guide", False):
-        with st.container(border=True):
-            st.subheader("Using the Multimodal Tutor Buddy")
-            st.markdown("""
-1. **Set up your project:** Choose the original and target modes, summarize your original work, and describe the core message you want to carry forward.
-2. **Check your core message:** Get feedback on whether you identified the purpose, audience, main claim, and essential supporting material.
-3. **Review your transduction plan:** Describe what you will keep, leave out, and gain in the new mode.
-4. **Explain a design choice:** Name one choice and why it fits your message, audience, or target mode.
-5. **Review your draft:** Describe or transcribe your draft and request feedback across all lenses or focus on one.
-            """)
-            st.caption("The Tutor Buddy offers formative suggestions, not a finished assignment. Avoid including names or sensitive personal information.")
+    ):
+        show_tutor_buddy_guide_dialog()
 
     if st.session_state.get("show_multimodal_tutor_buddy", False):
         render_multimodal_tutor_buddy()
