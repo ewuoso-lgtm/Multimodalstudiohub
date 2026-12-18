@@ -1282,8 +1282,20 @@ Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Mu
         left_action_col.button("Browse exemplars", key="hero_secondary", on_click=go_to, args=("Browse Exemplars",))
         search_action_col.button("Search resources", key="hero_primary", type="primary", on_click=go_to, args=("Search Resources",), use_container_width=True)
 
+    intro_heading_one = (
+        "The Multimodal Studio Hub: An Interactive Making Space for Multimodal Teaching and Learning."
+        if instructor else
+        "The Multimodal Studio Hub: Connecting Students to Resources and Exemplars."
+    )
+    intro_heading_two = (
+        "Supporting Multimodal Project Design and Assessment."
+        if instructor else
+        "Supporting Multimodal Project Design and Implementation"
+    )
     st.markdown(
+        f'<h3>{esc(intro_heading_one)}</h3>'
         '<div class="lead">The Multimodal Studio Hub (MSH) is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects.</div>'
+        f'<h3>{esc(intro_heading_two)}</h3>'
         '<div class="lead">The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.</div>',
         unsafe_allow_html=True,
     )
