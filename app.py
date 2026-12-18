@@ -1189,6 +1189,26 @@ def show_intro_video_dialog():
         st.rerun()
 
 
+@st.dialog("Join the Multimodal Studio Hub Exchange", width="large")
+def show_exchange_dialog():
+    st.markdown(
+        "Sign up for the quarterly newsletter featuring research, teaching inspiration, "
+        "curated resources, and opportunities to connect with a community of practice."
+    )
+    st.html(
+        '<iframe src="https://docs.google.com/forms/d/e/1FAIpQLSe2L7FkTtUcSJmzJMy9GFdRzc9KYKTWzVLjJDvmwQ-dsLry3A/viewform?embedded=true" '
+        'width="100%" height="620" frameborder="0" marginheight="0" marginwidth="0" '
+        'title="Multimodal Studio Hub Exchange signup form">Loading…</iframe>'
+    )
+    st.link_button(
+        "Open the signup form in a new tab",
+        "https://docs.google.com/forms/d/e/1FAIpQLSe2L7FkTtUcSJmzJMy9GFdRzc9KYKTWzVLjJDvmwQ-dsLry3A/viewform?usp=publish-editor",
+        use_container_width=True,
+    )
+    if st.button("Close", use_container_width=True, key="close_exchange_dialog"):
+        st.rerun()
+
+
 @st.dialog("Explore the modes")
 def show_multimodal_modes_dialog():
     st.markdown("Learn how different modes can help shape a multimodal project.")
@@ -1669,11 +1689,11 @@ def page_about():
         "of practice."
     )
     _, newsletter_button_col, _ = st.columns([1, 2, 1])
-    newsletter_button_col.link_button(
+    newsletter_button_col.button(
         "Join the Multimodal Studio Hub Exchange",
-        "https://docs.google.com/forms/d/e/1FAIpQLSe2L7FkTtUcSJmzJMy9GFdRzc9KYKTWzVLjJDvmwQ-dsLry3A/viewform?usp=publish-editor",
         key="join_msh_exchange",
         type="primary",
+        on_click=show_exchange_dialog,
         use_container_width=False,
     )
 
