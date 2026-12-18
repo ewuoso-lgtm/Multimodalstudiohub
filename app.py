@@ -1025,7 +1025,7 @@ def page_recommendations():
     )
 
 
-def render_resource_card(r, featured_landing=False):
+def render_resource_card(r, featured_landing=False, related_dialog=False):
     """Bordered card for a resource, with optional nested view for selected featured items."""
     color = MODALITY_COLORS.get(r["modality"], "#16807A")
     with card(f'res-{slug(r["title"])}'):
@@ -1055,7 +1055,7 @@ def render_resource_card(r, featured_landing=False):
                     st.markdown(f"- {item}")
                 st.markdown("**Classroom use**")
                 st.write(r["classroom_use"])
-        render_related_resources("resource", r["genre"], r["title"])
+        render_related_resources("resource", r["genre"], r["title"], dialog=related_dialog)
 
 
 def page_featured_resource():
@@ -1143,8 +1143,8 @@ def open_related_page(page, genre=None, query=None):
             st.session_state["rubric_category_view"] = False
 
 
-def render_related_resources(source_kind, genre, source_title):
-    """Show short, filtered links to other materials in the same genre."""
+def get_related_resources(source_kind, genre, source_title):
+    """Return short, filtered links to other materials in the same genre."""
     related = []
     for resource in RESOURCES:
         if resource["genre"] == genre and not (source_kind == "resource" and resource["title"] == source_title):
@@ -1158,16 +1158,45 @@ def render_related_resources(source_kind, genre, source_title):
     for rubric in RUBRICS:
         if rubric["genre"] == genre and not (source_kind == "rubric" and rubric["title"] == source_title):
             related.append(("Rubrics", rubric["title"], genre))
+    return related[:6]
 
+
+@st.dialog("Related resources")
+def show_related_resources_dialog(source_kind, genre, source_title):
+    related = get_related_resources(source_kind, genre, source_title)
+    st.caption(f"More materials in {genre}")
+    for page, title, value in related:
+        st.button(
+            f"{page}: {title}",
+            key=f"related-dialog-{slug(source_title)}-{slug(page)}-{slug(title)}",
+            on_click=open_related_page,
+            args=(page, genre, value if page == "Search Resources" else None),
+            use_container_width=True,
+        )
+    if st.button("Close", use_container_width=True, key=f"close-related-{slug(source_title)}"):
+        st.rerun()
+
+
+def render_related_resources(source_kind, genre, source_title, dialog=False):
+    """Show short, filtered links to other materials in the same genre."""
+    related = get_related_resources(source_kind, genre, source_title)
     if not related:
+        return
+
+    if dialog:
+        st.button(
+            "Related resources",
+            key=f"related-open-{slug(source_title)}",
+            on_click=show_related_resources_dialog,
+            args=(source_kind, genre, source_title),
+        )
         return
 
     with st.expander("Related resources"):
         st.caption(f"More materials in {genre}")
-        for page, title, value in related[:6]:
-            label = f"{page}: {title}"
+        for page, title, value in related:
             st.button(
-                label,
+                f"{page}: {title}",
                 key=f"related-{slug(source_title)}-{slug(page)}-{slug(title)}",
                 on_click=open_related_page,
                 args=(page, genre, value if page == "Search Resources" else None),
@@ -1383,7 +1412,11 @@ Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Mu
 
     # Recently added resources
     st.header("Recently added")
-    card_grid(RESOURCES[:3], render_resource_card, columns=3)
+    card_grid(
+        RESOURCES[:3],
+        lambda resource: render_resource_card(resource, related_dialog=True),
+        columns=3,
+    )
 
 
 def page_about():
