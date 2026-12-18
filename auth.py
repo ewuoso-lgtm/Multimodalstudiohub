@@ -537,6 +537,7 @@ def render_login_form():
     if status == "ok":
         log_in(user["id"])
         st.session_state["login_notice"] = "Welcome Back! 👍"
+        st.session_state["_login_success_sound_pending"] = True
         st.rerun()
     elif status == "locked":
         minutes = max(1, int((user["locked_until"] - time.time()) // 60) + 1)
