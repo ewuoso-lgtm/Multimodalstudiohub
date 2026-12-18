@@ -1282,41 +1282,32 @@ Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Mu
         left_action_col.button("Browse exemplars", key="hero_secondary", on_click=go_to, args=("Browse Exemplars",))
         search_action_col.button("Search resources", key="hero_primary", type="primary", on_click=go_to, args=("Search Resources",), use_container_width=True)
 
-    # Start-here slideshow: visitors move between one resource card at a time.
+    st.markdown(
+        '<div class="lead">The Multimodal Studio Hub (MSH) is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects.</div>'
+        '<div class="lead">The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.</div>',
+        unsafe_allow_html=True,
+    )
     st.header("Start here")
     links = [
         ("Lesson Plans", "Plan a session", "Open ready-to-adapt plans with timelines and materials."),
-        ("Search Resources", "Find a resource", "Search guides, templates, and tools by keyword and genre."),
         ("Rubrics", "Choose a rubric", "Compare criteria and performance levels, then download as PDF or Word."),
+        ("Search Resources", "Find a resource", "Search guides, templates, and tools by keyword and genre."),
         ("Browse Exemplars", "See student work", "Study sample projects with instructor commentary."),
     ]
 
-    st.session_state.setdefault("start_here_index", 0)
-    slide_index = st.session_state["start_here_index"] % len(links)
-    page, heading, description = links[slide_index]
-
-    previous_col, card_col, next_col = st.columns([1, 5, 1])
-
-    if previous_col.button("← Previous", key="start_here_previous"):
-        st.session_state["start_here_index"] = (slide_index - 1) % len(links)
-        st.rerun()
-
-    with card_col:
-        with card(f"start-here-{slug(page)}"):
-            st.markdown(f'<h3 class="res-title">{esc(heading)}</h3>', unsafe_allow_html=True)
-            st.write(description)
-            st.button(
-                f"Open {page}",
-                key=f"start_here_open_{slug(page)}",
-                on_click=go_to,
-                args=(page,),
-            )
-
-    if next_col.button("Next →", key="start_here_next"):
-        st.session_state["start_here_index"] = (slide_index + 1) % len(links)
-        st.rerun()
-
-    st.caption(f"{slide_index + 1} of {len(links)}")
+    left_col, right_col = st.columns(2, gap="large")
+    for index, (page, heading, description) in enumerate(links):
+        target_col = left_col if index % 2 == 0 else right_col
+        with target_col:
+            with card(f"start-here-{slug(page)}"):
+                st.markdown(f'<h3 class="res-title">{esc(heading)}</h3>', unsafe_allow_html=True)
+                st.write(description)
+                st.button(
+                    f"Open {page}",
+                    key=f"start_here_open_{slug(page)}",
+                    on_click=go_to,
+                    args=(page,),
+                )
 
     # Recently added resources
     st.header("Recently added")
