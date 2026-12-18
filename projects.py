@@ -906,22 +906,26 @@ def render_project(project, role, user):
         _live(render_activity, live)(pid)
 
 
+@st.dialog("Create a new project")
+def show_create_project_dialog(user):
+    with st.form("new_project_form"):
+        st.caption("Enter a clear name for your project.")
+        title = st.text_input("Project title", max_chars=MAX_TITLE, key="np_title")
+        st.caption("Briefly describe the project for your team. You can leave this blank.")
+        description = st.text_area("Short description (optional)", max_chars=300, key="np_desc")
+        created = st.form_submit_button("Create project", type="primary")
+    if created:
+        title = auth.clean_text(title, MAX_TITLE)
+        if len(title) < 3:
+            st.error("Please enter a project title of at least 3 characters.")
+        else:
+            _open(create_project(user, title, _multiline(description, 300)))
+            st.rerun()
+
 def render_project_list(user):
     projects = list_projects(user["id"])
-    with st.expander("Create a new project", expanded=not projects):
-        with st.form("new_project_form"):
-            st.caption("Enter a clear name for your project.")
-            title = st.text_input("Project title", max_chars=MAX_TITLE, key="np_title")
-            st.caption("Briefly describe the project for your team. You can leave this blank.")
-            description = st.text_area("Short description (optional)", max_chars=300, key="np_desc")
-            created = st.form_submit_button("Create project", type="primary")
-        if created:
-            title = auth.clean_text(title, MAX_TITLE)
-            if len(title) < 3:
-                st.error("Please enter a project title of at least 3 characters.")
-            else:
-                _open(create_project(user, title, _multiline(description, 300)))
-                st.rerun()
+    if st.button("Create a new project", type="primary", key="open_create_project_dialog"):
+        show_create_project_dialog(user)
     st.header("Your projects")
     if not projects:
         st.info("You are not on any project yet. Create one above, or open an invite link from a teammate.")
