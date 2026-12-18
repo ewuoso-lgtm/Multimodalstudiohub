@@ -1283,11 +1283,21 @@ Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Mu
         if instructor else
         "Supporting Multimodal Project Design and Implementation"
     )
+    intro_paragraph_one = (
+        "The Multimodal Studio Hub (MSH) is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects."
+        if instructor else
+        "The Multimodal Studio Hub (MSH) is a website and resource hub, featuring a wealth of resources and information for college students who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects."
+    )
+    intro_paragraph_two = (
+        'The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.'
+        if instructor else
+        'The website is a "making space", not a static resource list where users can browse real student work, view model materials, and examine multimodal assignment step-by-step, and learn more about multimodal projects design.'
+    )
     st.markdown(
         f'<h3>{esc(intro_heading_one)}</h3>'
-        '<div class="lead">The Multimodal Studio Hub (MSH) is a website and resource hub, featuring a wealth of resources and information for college instructors who wish to design and implement multimodal projects in English communication courses and for students who wish to view model exemplar projects.</div>'
+        f'<div class="lead">{esc(intro_paragraph_one)}</div>'
         f'<h3>{esc(intro_heading_two)}</h3>'
-        '<div class="lead">The website is a "making space", not a static resource list where users can browse real student work, get teaching materials, and examine multimodal assignment step-by-step, learn more about multimodal projects design, including summative and formative assessment of these projects.</div>',
+        f'<div class="lead">{esc(intro_paragraph_two)}</div>',
         unsafe_allow_html=True,
     )
     st.header("Start here")
