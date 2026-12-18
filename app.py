@@ -3747,12 +3747,14 @@ def main():
     # runs directly from the user's navigation click (required by browser autoplay policies).
     sound_path = Path(__file__).resolve().parent / "assets" / "page-transition.mp3.b64"
     if sound_path.is_file():
-        sound_b64 = sound_path.read_text(encoding="ascii").strip()
+        sound_source = ""
+        if not st.session_state.get("_sound_effect_source_sent", False):
+            sound_b64 = sound_path.read_text(encoding="ascii").strip()
+            sound_source = f"data:audio/mpeg;base64,{sound_b64}"
         sound_config = json.dumps({
             "enabled": bool(st.session_state.get("sound_effects_enabled", True)),
             "currentPage": st.session_state.get("nav", "Home"),
             "pages": list(PAGES.keys()),
-            "source": f"data:audio/mpeg;base64,{sound_b64}",
         })
         components.html(
             """
@@ -3761,6 +3763,9 @@ def main():
               const appWindow = window.parent;
               const appDocument = appWindow.document;
               const config = __MSH_SOUND_CONFIG__;
+              const soundSource = "__MSH_SOUND_SOURCE__";
+              if (soundSource) config.source = soundSource;
+              else if (appWindow.__mshSoundConfig) config.source = appWindow.__mshSoundConfig.source;
               appWindow.__mshSoundConfig = config;
               appWindow.__mshSoundPage = config.currentPage;
 
@@ -3794,9 +3799,12 @@ def main():
               // The Streamlit component sandbox may block access to the parent page.
             }
             </script>
-            """.replace("__MSH_SOUND_CONFIG__", sound_config),
+            """.replace("__MSH_SOUND_CONFIG__", sound_config).replace(
+                "__MSH_SOUND_SOURCE__", sound_source
+            ),
             height=0,
         )
+        st.session_state["_sound_effect_source_sent"] = True
 
     # Show a brief click ring across the Streamlit app.
     components.html(
