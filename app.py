@@ -1896,7 +1896,11 @@ def page_search():
         st.write(f"Start with these picks, or type a keyword or choose a genre to explore all {len(RESOURCES)} resources.")
         card_grid(
             [r for r in RESOURCES if r.get("featured")],
-            lambda resource: render_resource_card(resource, featured_landing=True),
+            lambda resource: render_resource_card(
+                resource,
+                featured_landing=True,
+                related_dialog=True,
+            ),
         )
 
         st.header("Reading and Other Recommendations")
