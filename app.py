@@ -1178,6 +1178,17 @@ def render_related_resources(source_kind, genre, source_title):
 # ---------------------------------------------------------------------------
 # 5. PAGE FUNCTIONS
 # ---------------------------------------------------------------------------
+@st.dialog("Introducing the Multimodal Studio Hub")
+def show_intro_video_dialog():
+    intro_video = Path("assets/welcome-intro.mp4")
+    if intro_video.is_file():
+        st.video(str(intro_video))
+    else:
+        st.video("https://www.youtube.com/watch?v=j28H9btX5vs")
+    if st.button("Close", use_container_width=True, key="close_intro_video_dialog"):
+        st.rerun()
+
+
 @st.dialog("Explore the modes")
 def show_multimodal_modes_dialog():
     st.markdown("Learn how different modes can help shape a multimodal project.")
@@ -2500,14 +2511,8 @@ def show_welcome_splash():
     </div>
     """)
 
-    # Show the video immediately with its swivel landing animation; reveal the button two seconds later.
-    intro_video = Path("assets/welcome-intro.mp4")
-    _, video_col, _ = st.columns([0.5, 3, 0.5])
-    with video_col:
-        if intro_video.is_file():
-            st.video(str(intro_video))
-        else:
-            st.video("https://www.youtube.com/watch?v=j28H9btX5vs")
+    if st.button("Introducing the Multimodal Studio Hub", key="open_intro_video_dialog"):
+        show_intro_video_dialog()
 
     time.sleep(2)
     with st.container(horizontal=True, horizontal_alignment="center", gap="medium"):
