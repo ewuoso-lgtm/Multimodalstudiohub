@@ -515,7 +515,8 @@ def _login_sound_browser_control(action):
       if (!appWindow.__mshLoginSoundCaptureInstalled) {
         appWindow.__mshLoginSoundCaptureInstalled = true;
         appDocument.addEventListener("click", (event) => {
-          if (!event.target.closest(".st-key-li_submit")) return;
+          const button = event.target.closest("button");
+          if (!button || (button.innerText || "").trim() !== "Log in") return;
           const audio = new appWindow.Audio(appWindow.__mshLoginSoundSource);
           audio.preload = "auto";
           audio.loop = true;
@@ -596,7 +597,7 @@ def render_login_form():
     if status == "ok":
         log_in(user["id"])
         st.session_state["login_notice"] = "Welcome Back! 👍"
-        _login_sound_browser_control("play")
+        st.session_state["_login_success_sound_pending"] = True
         st.rerun()
     elif status == "locked":
         _login_sound_browser_control("stop")
