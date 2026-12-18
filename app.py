@@ -1294,6 +1294,8 @@ Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Mu
         ("Search Resources", "Find a resource", "Search guides, templates, and tools by keyword and genre."),
         ("Browse Exemplars", "See student work", "Study sample projects with instructor commentary."),
     ]
+    if not instructor:
+        links = [link for link in links if link[0] not in {"Lesson Plans", "Rubrics"}]
 
     left_col, right_col = st.columns(2, gap="large")
     for index, (page, heading, description) in enumerate(links):
@@ -3186,7 +3188,15 @@ def main():
         )
         st.divider()
         st.markdown('<div class="sidebar-section-heading browse-hub-heading">Browse the Hub</div>', unsafe_allow_html=True)
-        available_pages = ["About"] if guest_mode else list(PAGES)
+        is_instructor = auth.is_instructor(user) if not guest_mode else False
+        available_pages = ["About"] if guest_mode else [
+            page for page in PAGES
+            if is_instructor or page not in {"Lesson Plans", "Rubrics"}
+        ]
+        if st.session_state.get("nav") not in available_pages:
+            st.session_state["nav"] = "Home"
+            st.session_state["top_nav"] = "Home"
+
         page_icons = {
             "Home": "🏠",
             "Search Resources": "🔎",
@@ -3264,7 +3274,12 @@ def main():
     if guest_mode and st.session_state.get("guest_requested_page"):
         render_guest_access_prompt()
     else:
-        PAGES[st.session_state["nav"]]()
+        selected_page = st.session_state.get("nav", "Home")
+        if selected_page in {"Lesson Plans", "Rubrics"} and not auth.is_instructor(user):
+            st.session_state["nav"] = "Home"
+            st.session_state["top_nav"] = "Home"
+            selected_page = "Home"
+        PAGES[selected_page]()
     render_copyright_footer()
 
     # Apply Streamlit 1.68 widget surfaces after page rendering. Radio options are
