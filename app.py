@@ -2576,7 +2576,7 @@ def show_welcome_splash():
         ):
             show_intro_video_dialog()
 
-    st.markdown('<div style="height: 4rem;"></div>', unsafe_allow_html=True)
+    st.markdown('<div style="height: 8rem;"></div>', unsafe_allow_html=True)
     time.sleep(2)
     with st.container(horizontal=True, horizontal_alignment="center", gap="medium"):
         if st.button(
