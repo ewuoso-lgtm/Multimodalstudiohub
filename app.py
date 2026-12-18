@@ -2472,16 +2472,34 @@ def show_welcome_splash():
       <h1 class="hero-title">Welcome to the Multimodal Studio Hub</h1>
       <p>Explore resources for creating, teaching, and learning through text, audio, video, and interactive media.</p>
     </div>
-    <section aria-labelledby="welcome-modes-heading" style="margin: 0 auto 1.5rem; max-width: 900px;">
-      <h2 id="welcome-modes-heading">Ways to communicate</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-        <div><h3>Text</h3><p>Written language helps organize ideas and communicate through words and structure.</p></div>
-        <div><h3>Video</h3><p>Combines moving images, sound, and possibly text to convey ideas or tell a story.</p></div>
-        <div><h3>Interactive media</h3><p>Lets the audience explore, navigate, or participate in the project.</p></div>
-        <div><h3>Sound</h3><p>Uses voice, music, and other audio to communicate through listening.</p></div>
-      </div>
-    </section>
     """)
+
+    components.html(
+        """
+        <button type="button" onclick="askAboutMultimodalModes()" style="
+          padding: 12px 22px; border: 2px solid #2D1E4F; border-radius: 999px;
+          background: #FFFFFF; color: #2D1E4F; font: 600 16px system-ui; cursor: pointer;">
+          Explore the modes
+        </button>
+        <script>
+          function askAboutMultimodalModes() {
+            const message = [
+              "Text: Written language helps organize ideas and communicate through words and structure.",
+              "Video: Combines moving images, sound, and possibly text to convey ideas or tell a story.",
+              "Interactive media: Lets the audience explore, navigate, or participate in the project.",
+              "Sound: Uses voice, music, and other audio to communicate through listening.",
+              "",
+              "Which mode would you like to learn more about?"
+            ].join("\\n");
+
+            const response = window.prompt(message);
+            if (response === null) return;
+            console.log(response);
+          }
+        </script>
+        """,
+        height=58,
+    )
 
     # Show the video immediately with its swivel landing animation; reveal the button two seconds later.
     intro_video = Path("assets/welcome-intro.mp4")
