@@ -2472,6 +2472,15 @@ def show_welcome_splash():
       <h1 class="hero-title">Welcome to the Multimodal Studio Hub</h1>
       <p>Explore resources for creating, teaching, and learning through text, audio, video, and interactive media.</p>
     </div>
+    <section aria-labelledby="welcome-modes-heading" style="margin: 0 auto 1.5rem; max-width: 900px;">
+      <h2 id="welcome-modes-heading">Ways to communicate</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+        <div><h3>Text</h3><p>Written language helps organize ideas and communicate through words and structure.</p></div>
+        <div><h3>Video</h3><p>Combines moving images, sound, and possibly text to convey ideas or tell a story.</p></div>
+        <div><h3>Interactive media</h3><p>Lets the audience explore, navigate, or participate in the project.</p></div>
+        <div><h3>Sound</h3><p>Uses voice, music, and other audio to communicate through listening.</p></div>
+      </div>
+    </section>
     """)
 
     # Show the video immediately with its swivel landing animation; reveal the button two seconds later.
