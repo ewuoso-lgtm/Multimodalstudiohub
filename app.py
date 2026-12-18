@@ -1273,15 +1273,6 @@ The Hub seeks to help students and instructors of English communication recogniz
 
 Just as a single coin sets an entire room in motion in *Smooth Criminal,* the Multimodal Studio Hub seeks to provide the inspiration, resources, and momentum that transform an initial idea into a rich and dynamic multimodal creation in a digital space.
             """)
-    # Calls to action under the hero; keep Search resources at the far right.
-    left_action_col, _, search_action_col = st.columns([1, 4, 1])
-    if instructor:
-        left_action_col.button("Open lesson plans", key="hero_primary", type="primary", on_click=go_to, args=("Lesson Plans",))
-        search_action_col.button("Search resources", key="hero_secondary", on_click=go_to, args=("Search Resources",), use_container_width=True)
-    else:
-        left_action_col.button("Browse exemplars", key="hero_secondary", on_click=go_to, args=("Browse Exemplars",))
-        search_action_col.button("Search resources", key="hero_primary", type="primary", on_click=go_to, args=("Search Resources",), use_container_width=True)
-
     intro_heading_one = (
         "The Multimodal Studio Hub: An Interactive Making Space for Multimodal Teaching and Learning."
         if instructor else
