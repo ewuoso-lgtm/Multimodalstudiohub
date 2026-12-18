@@ -2912,6 +2912,8 @@ def main():
             st.session_state["top_nav"] = "About"
     else:
         user = auth.require_login()
+        if st.session_state.pop("_login_success_sound_pending", False):
+            auth._login_sound_browser_control("play")
         user_name = user.get("display_name") or user.get("username") or "there"
 
         # Keep the greeting and Central Time weather details beside each other on every page.
