@@ -2568,8 +2568,13 @@ def show_welcome_splash():
     </div>
     """)
 
-    if st.button("Introducing the Multimodal Studio Hub", key="open_intro_video_dialog"):
-        show_intro_video_dialog()
+    with st.container(horizontal=True, horizontal_alignment="center"):
+        if st.button(
+            "Introducing the Multimodal Studio Hub",
+            key="open_intro_video_dialog",
+            width="content",
+        ):
+            show_intro_video_dialog()
 
     time.sleep(2)
     with st.container(horizontal=True, horizontal_alignment="center", gap="medium"):
