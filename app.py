@@ -2798,6 +2798,7 @@ def install_sitewide_emoji_motion():
     components.html(
         """
         <script>
+        (() => {
         try {
           const appWindow = window.parent;
           const appDocument = appWindow.document;
@@ -2883,6 +2884,7 @@ def install_sitewide_emoji_motion():
             emojiPattern.lastIndex = 0;
 
             const fragment = appDocument.createDocumentFragment();
+            const createdWrappers = [];
             let lastIndex = 0;
             for (const match of value.matchAll(emojiPattern)) {
               if (match.index > lastIndex) fragment.appendChild(appDocument.createTextNode(value.slice(lastIndex, match.index)));
@@ -2894,10 +2896,12 @@ def install_sitewide_emoji_motion():
               wrapper.appendChild(glyph);
               fragment.appendChild(wrapper);
               wrappers.add(wrapper);
+              createdWrappers.push(wrapper);
               lastIndex = match.index + match[0].length;
             }
             if (lastIndex < value.length) fragment.appendChild(appDocument.createTextNode(value.slice(lastIndex)));
             node.parentNode.replaceChild(fragment, node);
+            createdWrappers.forEach(setNudge);
           }
 
           function scan(root) {
@@ -2913,7 +2917,6 @@ def install_sitewide_emoji_motion():
             textNodes.forEach(wrapTextNode);
             wrappers.forEach((wrapper) => {
               if (!wrapper.isConnected) wrappers.delete(wrapper);
-              else setNudge(wrapper);
             });
           }
 
@@ -2978,6 +2981,7 @@ def install_sitewide_emoji_motion():
         } catch (error) {
           // Keep the site functional if the embedded component cannot reach the page.
         }
+        })();
         </script>
         """,
         height=0,
