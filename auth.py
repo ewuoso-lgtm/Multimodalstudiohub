@@ -464,6 +464,9 @@ def render_signup_form():
             list(ROLES.values()),
             horizontal=True,
             key="su_role",
+            format_func=lambda role: (
+                f"👩‍🎓 {role}" if role == "Student" else f"👨‍🏫 {role}"
+            ),
             label_visibility="visible",
         )
         submitted = st.form_submit_button("Create account", type="primary", key="su_submit")
@@ -875,6 +878,8 @@ def render_account_sidebar(user):
         st.markdown('<div class="sidebar-section-heading">Your account</div>', unsafe_allow_html=True)
         with st.container(key="account_profile_card"):
             st.markdown(f"**{md_escape(user['display_name'])}**")
-            st.caption(role_label(user))
+            active_role = role_label(user)
+            role_icon = "👩‍🎓" if user.get("role") == "student" else "👨‍🏫"
+            st.caption(f"{role_icon} {active_role}")
             st.button("Replay tutorial", key="acct_replay", on_click=replay_tutorial, use_container_width=True)
             st.button("Log out", key="acct_logout", on_click=logout, use_container_width=True)
