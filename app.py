@@ -2576,6 +2576,52 @@ def show_welcome_splash():
         ):
             show_intro_video_dialog()
 
+    components.html(
+        """
+        <script>
+        try {
+          const appWindow = window.parent;
+          const appDocument = appWindow.document;
+          const button = appDocument.querySelector(".st-key-open_intro_video_dialog button");
+          if (button && !button.parentElement.querySelector(".msh-intro-thinking-installed")) {
+            const row = button.parentElement;
+            row.style.display = "flex";
+            row.style.alignItems = "center";
+            row.style.justifyContent = "center";
+            row.style.gap = "10px";
+
+            const thinking = appDocument.createElement("span");
+            thinking.className = "msh-intro-thinking-installed msh-intro-thinking-pulse";
+            thinking.textContent = "🤔";
+            thinking.setAttribute("aria-hidden", "true");
+            row.insertBefore(thinking, button);
+
+            const style = appDocument.createElement("style");
+            style.textContent = [
+              "@keyframes msh-intro-thinking-nudge {0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(4px) scale(1.04)}}",
+              ".msh-intro-thinking-pulse{display:inline-flex;font-size:1.45rem;line-height:1;animation:msh-intro-thinking-nudge 1.8s ease-in-out infinite}",
+              "@media(prefers-reduced-motion:reduce){.msh-intro-thinking-pulse{animation:none!important}}"
+            ].join("");
+            appDocument.head.appendChild(style);
+
+            if (appWindow.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+              appDocument.addEventListener("pointermove", (event) => {
+                const rect = button.getBoundingClientRect();
+                const x = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)));
+                const y = Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)));
+                thinking.style.marginLeft = (x * 3).toFixed(1) + "px";
+                thinking.style.marginTop = (y * 2).toFixed(1) + "px";
+              });
+            }
+          }
+        } catch (error) {
+          // The Streamlit component sandbox may block access to the parent page.
+        }
+        </script>
+        """,
+        height=0,
+    )
+
     st.markdown('<div style="height: 8rem;"></div>', unsafe_allow_html=True)
     time.sleep(2)
     st.markdown(
