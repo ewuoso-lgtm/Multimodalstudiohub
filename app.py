@@ -2743,6 +2743,53 @@ def show_welcome_splash():
             st.session_state.pop("guest_requested_page", None)
             st.rerun()
 
+    components.html(
+        """
+        <script>
+        try {
+          const appWindow = window.parent;
+          const appDocument = appWindow.document;
+          const button = appDocument.querySelector(".st-key-welcome_guest button");
+          if (button && !button.parentElement.querySelector(".msh-guest-walker-installed")) {
+            const row = button.parentElement;
+            row.style.display = "flex";
+            row.style.flexDirection = "column";
+            row.style.alignItems = "center";
+            row.style.justifyContent = "center";
+            row.style.gap = "8px";
+
+            const walker = appDocument.createElement("span");
+            walker.className = "msh-guest-walker msh-guest-walker-installed";
+            walker.textContent = "🚶";
+            walker.setAttribute("aria-hidden", "true");
+            row.appendChild(walker);
+
+            const style = appDocument.createElement("style");
+            style.textContent = [
+              "@keyframes msh-guest-walker-nudge {0%,100%{transform:translate(var(--mouse-x,0px),var(--mouse-y,0px))}50%{transform:translate(var(--mouse-x,0px),calc(var(--mouse-y,0px) - 4px))}}",
+              ".msh-guest-walker{display:inline-flex;font-size:1.45rem;line-height:1;animation:msh-guest-walker-nudge 1.8s ease-in-out infinite}",
+              "@media(prefers-reduced-motion:reduce){.msh-guest-walker{animation:none!important;transform:none!important}}"
+            ].join("");
+            appDocument.head.appendChild(style);
+
+            if (appWindow.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+              appDocument.addEventListener("pointermove", (event) => {
+                const rect = button.getBoundingClientRect();
+                const x = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)));
+                const y = Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)));
+                walker.style.setProperty("--mouse-x", (x * 3).toFixed(1) + "px");
+                walker.style.setProperty("--mouse-y", (y * 2).toFixed(1) + "px");
+              });
+            }
+          }
+        } catch (error) {
+          // The Streamlit component sandbox may block access to the parent page.
+        }
+        </script>
+        """,
+        height=0,
+    )
+
     render_copyright_footer()
 
 
