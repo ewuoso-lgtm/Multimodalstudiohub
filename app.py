@@ -2623,6 +2623,67 @@ def show_welcome_splash():
             st.session_state["auth_tab"] = "Sign up"
             st.rerun()
 
+    components.html(
+        """
+        <script>
+        try {
+          const appWindow = window.parent;
+          const appDocument = appWindow.document;
+          const button = appDocument.querySelector(".st-key-welcome_learn_more button");
+          if (button && !button.parentElement.querySelector(".msh-signup-hands-installed")) {
+            const row = button.parentElement;
+            row.style.display = "flex";
+            row.style.alignItems = "center";
+            row.style.justifyContent = "center";
+            row.style.gap = "10px";
+
+            const makeHand = (emoji, side) => {
+              const holder = appDocument.createElement("span");
+              holder.className = "msh-signup-hand msh-signup-hand-" + side;
+              holder.setAttribute("aria-hidden", "true");
+              const pulse = appDocument.createElement("span");
+              pulse.className = "msh-signup-hand-pulse";
+              pulse.textContent = emoji;
+              holder.appendChild(pulse);
+              return holder;
+            };
+            const leftHand = makeHand("👉", "left");
+            const rightHand = makeHand("👈", "right");
+            leftHand.classList.add("msh-signup-hands-installed");
+            button.parentElement.insertBefore(leftHand, button);
+            row.appendChild(rightHand);
+
+            const style = appDocument.createElement("style");
+            style.textContent = [
+              "@keyframes msh-signup-nudge-right {0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(4px) scale(1.04)}}",
+              "@keyframes msh-signup-nudge-left {0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(-4px) scale(1.04)}}",
+              ".msh-signup-hand{display:inline-flex;font-size:1.45rem;line-height:1}",
+              ".msh-signup-hand-left .msh-signup-hand-pulse{display:inline-block;animation:msh-signup-nudge-right 1.8s ease-in-out infinite}",
+              ".msh-signup-hand-right .msh-signup-hand-pulse{display:inline-block;animation:msh-signup-nudge-left 1.8s ease-in-out infinite}",
+              "@media(prefers-reduced-motion:reduce){.msh-signup-hand-pulse{animation:none!important}}"
+            ].join("");
+            appDocument.head.appendChild(style);
+
+            if (appWindow.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+              appDocument.addEventListener("pointermove", (event) => {
+                const rect = button.getBoundingClientRect();
+                const x = Math.max(-1, Math.min(1, (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)));
+                const y = Math.max(-1, Math.min(1, (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)));
+                leftHand.style.marginLeft = (x * 3).toFixed(1) + "px";
+                leftHand.style.marginTop = (y * 2).toFixed(1) + "px";
+                rightHand.style.marginRight = (-x * 3).toFixed(1) + "px";
+                rightHand.style.marginTop = (y * 2).toFixed(1) + "px";
+              });
+            }
+          }
+        } catch (error) {
+          // The Streamlit component sandbox may block access to the parent page.
+        }
+        </script>
+        """,
+        height=0,
+    )
+
     with st.container(horizontal=True, horizontal_alignment="center"):
         if st.button(
             "Continue as a Guest",
