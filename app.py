@@ -2793,6 +2793,197 @@ def show_welcome_splash():
     render_copyright_footer()
 
 
+def install_sitewide_emoji_motion():
+    """Add accessible, restrained motion to emoji after the splash screen."""
+    components.html(
+        """
+        <script>
+        try {
+          const appWindow = window.parent;
+          const appDocument = appWindow.document;
+          if (appDocument.querySelector(".welcome-splash")) return;
+
+          if (appWindow.__mshScanEmojiMotion) {
+            appWindow.__mshScanEmojiMotion();
+            return;
+          }
+
+          const reducedMotion = appWindow.matchMedia("(prefers-reduced-motion: reduce)");
+          const finePointer = appWindow.matchMedia("(pointer: fine)");
+          const style = appDocument.createElement("style");
+          style.textContent = [
+            "@keyframes msh-emoji-gentle-nudge {0%,100%{transform:translate(0,0)}50%{transform:translate(var(--msh-nudge-x,0px),calc(var(--msh-nudge-y,0px) - 1px))}}",
+            ".msh-emoji-motion{display:inline-block;vertical-align:baseline;transform:translate3d(var(--msh-pointer-x,0px),var(--msh-pointer-y,0px),0);transition:transform .16s ease-out;will-change:transform}",
+            ".msh-emoji-motion__glyph{display:inline-block;animation:msh-emoji-gentle-nudge 2.2s ease-in-out infinite}",
+            "@media(prefers-reduced-motion:reduce){.msh-emoji-motion,.msh-emoji-motion__glyph{animation:none!important;transition:none!important;transform:none!important;will-change:auto!important}}"
+          ].join("");
+          appDocument.head.appendChild(style);
+
+          const emojiPattern = /(?:\\p{Regional_Indicator}{2}|[#*0-9]\\uFE0F?\\u20E3|\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?(?:\\p{Emoji_Modifier}|\\uFE0F|\\uFE0E|\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\uFE0E)?)*))/gu;
+          const excludedTags = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "OPTION", "NOSCRIPT"]);
+          const interactiveSelector = "button, a[href], [role='button']";
+          const wrappers = new Set();
+          let framePending = false;
+          let lastPointer = null;
+
+          function isVisible(element) {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }
+
+          function nearestAction(element) {
+            const parentAction = element.closest(interactiveSelector);
+            if (parentAction && isVisible(parentAction)) return parentAction;
+
+            const from = element.getBoundingClientRect();
+            const fromX = from.left + from.width / 2;
+            const fromY = from.top + from.height / 2;
+            let nearest = null;
+            let bestDistance = Infinity;
+            for (const action of appDocument.querySelectorAll(interactiveSelector)) {
+              if (!isVisible(action)) continue;
+              const rect = action.getBoundingClientRect();
+              const dx = rect.left + rect.width / 2 - fromX;
+              const dy = rect.top + rect.height / 2 - fromY;
+              const distance = dx * dx + dy * dy;
+              if (distance < bestDistance) {
+                nearest = action;
+                bestDistance = distance;
+              }
+            }
+            return nearest;
+          }
+
+          function setNudge(wrapper) {
+            const glyph = wrapper.firstElementChild;
+            if (!glyph) return;
+            const action = nearestAction(wrapper);
+            if (!action) {
+              glyph.style.setProperty("--msh-nudge-x", "0px");
+              glyph.style.setProperty("--msh-nudge-y", "-1px");
+              return;
+            }
+            const from = wrapper.getBoundingClientRect();
+            const to = action.getBoundingClientRect();
+            const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+            const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+            const length = Math.hypot(dx, dy) || 1;
+            glyph.style.setProperty("--msh-nudge-x", (dx / length * 2).toFixed(1) + "px");
+            glyph.style.setProperty("--msh-nudge-y", (dy / length * 2).toFixed(1) + "px");
+          }
+
+          function wrapTextNode(node) {
+            const parent = node.parentElement;
+            if (!parent || parent.closest(".msh-emoji-motion") || excludedTags.has(parent.tagName)) return;
+            if (parent.isContentEditable || parent.closest("[contenteditable='true']")) return;
+
+            const value = node.nodeValue;
+            emojiPattern.lastIndex = 0;
+            if (!emojiPattern.test(value)) return;
+            emojiPattern.lastIndex = 0;
+
+            const fragment = appDocument.createDocumentFragment();
+            let lastIndex = 0;
+            for (const match of value.matchAll(emojiPattern)) {
+              if (match.index > lastIndex) fragment.appendChild(appDocument.createTextNode(value.slice(lastIndex, match.index)));
+              const wrapper = appDocument.createElement("span");
+              wrapper.className = "msh-emoji-motion";
+              const glyph = appDocument.createElement("span");
+              glyph.className = "msh-emoji-motion__glyph";
+              glyph.textContent = match[0];
+              wrapper.appendChild(glyph);
+              fragment.appendChild(wrapper);
+              wrappers.add(wrapper);
+              lastIndex = match.index + match[0].length;
+            }
+            if (lastIndex < value.length) fragment.appendChild(appDocument.createTextNode(value.slice(lastIndex)));
+            node.parentNode.replaceChild(fragment, node);
+          }
+
+          function scan(root) {
+            if (!root) return;
+            if (root.nodeType === Node.TEXT_NODE) {
+              wrapTextNode(root);
+              return;
+            }
+            if (root.nodeType === Node.ELEMENT_NODE && root.closest && root.closest(".msh-emoji-motion")) return;
+            const walker = appDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            const textNodes = [];
+            while (walker.nextNode()) textNodes.push(walker.currentNode);
+            textNodes.forEach(wrapTextNode);
+            wrappers.forEach((wrapper) => {
+              if (!wrapper.isConnected) wrappers.delete(wrapper);
+              else setNudge(wrapper);
+            });
+          }
+
+          function applyPointerResponse() {
+            framePending = false;
+            if (!lastPointer || reducedMotion.matches || !finePointer.matches) return;
+            wrappers.forEach((wrapper) => {
+              if (!wrapper.isConnected) {
+                wrappers.delete(wrapper);
+                return;
+              }
+              const rect = wrapper.getBoundingClientRect();
+              const centerX = rect.left + rect.width / 2;
+              const centerY = rect.top + rect.height / 2;
+              const pointerX = Math.max(-1, Math.min(1, (lastPointer.x - centerX) / Math.max(rect.width, 160)));
+              const pointerY = Math.max(-1, Math.min(1, (lastPointer.y - centerY) / Math.max(rect.height, 120)));
+              wrapper.style.setProperty("--msh-pointer-x", (pointerX * 1.2).toFixed(1) + "px");
+              wrapper.style.setProperty("--msh-pointer-y", (pointerY * 1.2).toFixed(1) + "px");
+            });
+          }
+
+          function onPointerMove(event) {
+            lastPointer = {x: event.clientX, y: event.clientY};
+            if (!framePending) {
+              framePending = true;
+              appWindow.requestAnimationFrame(applyPointerResponse);
+            }
+          }
+
+          function resetMotion() {
+            wrappers.forEach((wrapper) => {
+              wrapper.style.removeProperty("--msh-pointer-x");
+              wrapper.style.removeProperty("--msh-pointer-y");
+            });
+          }
+
+          appWindow.__mshScanEmojiMotion = scan;
+          scan(appDocument.body);
+          const observer = new appWindow.MutationObserver((records) => {
+            for (const record of records) {
+              record.addedNodes.forEach((node) => {
+                if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) scan(node);
+              });
+            }
+          });
+          observer.observe(appDocument.body, {childList: true, subtree: true});
+
+          if (finePointer.matches && !reducedMotion.matches) {
+            appDocument.addEventListener("pointermove", onPointerMove, {passive: true});
+          }
+          reducedMotion.addEventListener?.("change", (event) => {
+            if (event.matches) resetMotion();
+            else if (finePointer.matches) appDocument.addEventListener("pointermove", onPointerMove, {passive: true});
+          });
+          finePointer.addEventListener?.("change", (event) => {
+            if (event.matches && !reducedMotion.matches) appDocument.addEventListener("pointermove", onPointerMove, {passive: true});
+            else {
+              appDocument.removeEventListener("pointermove", onPointerMove);
+              resetMotion();
+            }
+          });
+        } catch (error) {
+          // Keep the site functional if the embedded component cannot reach the page.
+        }
+        </script>
+        """,
+        height=0,
+    )
+
+
 def continue_from_guest(auth_tab):
     """Leave guest mode and open the requested sign-in or sign-up tab."""
     st.session_state["guest_mode"] = False
@@ -3047,6 +3238,9 @@ def main():
     if not guest_mode and not auth.current_user() and not st.session_state.get("welcome_splash_shown"):
         show_welcome_splash()
         st.stop()
+
+    # Install a single shared motion effect only after the splash screen.
+    install_sitewide_emoji_motion()
 
     # Branded sidebar header: shown on every screen, including sign-in and tutorials
     with st.sidebar:
