@@ -2396,10 +2396,10 @@ def page_lessons():
         "teaching resources while illustrating how geographical and community contexts can inform multimodal composition."
     )
     st.markdown(
-        "- View an interactive map\\n"
-        "- Select a location or region\\n"
-        "- Read a brief project description\\n"
-        "- Identify relevant learning objectives\\n"
+        "- View an interactive map\n"
+        "- Select a location or region\n"
+        "- Read a brief project description\n"
+        "- Identify relevant learning objectives\n"
         "- Access the corresponding lesson plan"
     )
 
@@ -2457,7 +2457,7 @@ def page_lessons():
                     zoom=3 if len(usable_projects) > 1 else 5,
                     pitch=0,
                 ),
-                tooltip={"text": "{region}\\n{project_type}"},
+                tooltip={"text": "{region}\n{project_type}"},
                 map_style=None,
             )
             selection = st.pydeck_chart(
