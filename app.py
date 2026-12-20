@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import streamlit as st
+import pydeck as pdk
 from streamlit_js_eval import get_geolocation
 import streamlit.components.v1 as components
 
@@ -2221,6 +2222,37 @@ def close_lesson_category():
     st.session_state["lesson_category_view"] = False
 
 
+def lesson_plan_modalities(plan):
+    """Return the composition modes represented by a lesson plan's project type."""
+    by_genre = {
+        "Website": ["Written", "Visual", "Interactive"],
+        "Infographic": ["Written", "Visual"],
+        "Comics": ["Written", "Visual"],
+        "Podcast": ["Written", "Audio"],
+        "Cross-genre": ["Written", "Visual", "Audio", "Video", "Interactive"],
+        "Video Essay": ["Written", "Visual", "Audio", "Video"],
+        "Poster": ["Written", "Visual"],
+        "Digital Story": ["Written", "Visual", "Audio", "Video"],
+        "Newsletter": ["Written", "Visual"],
+    }
+    return by_genre.get(plan.get("genre"), ["Written"])
+
+
+def set_lesson_project_type_filter(genre):
+    """Apply a project-type filter from the project-based lesson plan section."""
+    st.session_state["lesson_catalog_project_type"] = genre
+
+
+def load_place_based_projects():
+    """Load reviewed, anonymized examples used to populate the place-based map."""
+    data_path = Path(__file__).resolve().parent / "data" / "place_based_projects.json"
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
+
+
 def page_lessons():
     """Show the lesson plan category list or one selected category."""
     user = auth.current_user()
@@ -2268,18 +2300,81 @@ def page_lessons():
 
     page_header(
         "Lesson Plans",
-        "Choose a project format to explore sample lesson plans. Downloads are available to verified instructors.",
+        "Browse adaptable multimodal assignments, or discover how place and community shape project design. Downloads are available to verified instructors.",
         hero_class="lesson-plans-hero",
     )
 
-    for start in range(0, len(LESSON_GENRES), 2):
-        columns = st.columns(2)
-        for column, genre in zip(columns, LESSON_GENRES[start:start + 2]):
+    st.subheader("Browse All Lesson Plans")
+    st.write("Find resources through conventional searching and filtering.")
+    with panel("lesson-catalog-filters"):
+        filter_cols = st.columns([1.5, 1.15, 1.5, 1.0])
+        topic_query = filter_cols[0].text_input(
+            "Search by topic",
+            key="lesson_catalog_topic",
+            placeholder="Topic, audience, or composing task",
+        )
+        modality_options = sorted({mode for plan in LESSON_PLANS for mode in lesson_plan_modalities(plan)})
+        chosen_modalities = filter_cols[1].multiselect(
+            "Filter by modality",
+            modality_options,
+            key="lesson_catalog_modalities",
+        )
+        objective_options = sorted({objective for plan in LESSON_PLANS for objective in plan.get("objectives", [])})
+        chosen_objectives = filter_cols[2].multiselect(
+            "Filter by learning objective",
+            objective_options,
+            key="lesson_catalog_objectives",
+        )
+        project_type = filter_cols[3].selectbox(
+            "Filter by project type",
+            ["All project types"] + LESSON_GENRES,
+            key="lesson_catalog_project_type",
+        )
+
+    query = topic_query.strip().casefold()
+    filtered_plans = []
+    for plan in LESSON_PLANS:
+        searchable = " ".join([
+            plan.get("title", ""),
+            plan.get("description", ""),
+            plan.get("genre", ""),
+            " ".join(plan.get("objectives", [])),
+        ]).casefold()
+        if query and query not in searchable:
+            continue
+        plan_modalities = lesson_plan_modalities(plan)
+        if chosen_modalities and not set(chosen_modalities).intersection(plan_modalities):
+            continue
+        if chosen_objectives and not set(chosen_objectives).intersection(plan.get("objectives", [])):
+            continue
+        if project_type != "All project types" and plan.get("genre") != project_type:
+            continue
+        filtered_plans.append(plan)
+
+    st.caption(f"{len(filtered_plans)} lesson plan{'s' if len(filtered_plans) != 1 else ''} match the current filters.")
+    if filtered_plans:
+        card_grid(sorted(filtered_plans, key=lambda plan: plan["title"]), render_plan_card)
+    else:
+        st.info("No lesson plans match those filters. Try clearing one or more filters.")
+
+    st.subheader("Explore Project-Based Lesson Plans")
+    st.write(
+        "Explore a collection of project-based lesson plans designed for English composition courses. "
+        "These projects engage students in authentic writing and communication tasks involving digital storytelling, "
+        "visual rhetoric, podcasting, video essays, research-based writing, and community-engaged composition. "
+        "Browse projects by type, learning objectives, or modality to discover adaptable instructional activities, "
+        "teaching resources, and assessment materials that support multimodal composing."
+    )
+    st.caption("Use the catalog above to search by topic and filter by modality, learning objective, or project type.")
+    st.markdown("**Explore by project type**")
+    for start in range(0, len(LESSON_GENRES), 3):
+        columns = st.columns(3)
+        for column, genre in zip(columns, LESSON_GENRES[start:start + 3]):
             count = sum(plan["genre"] == genre for plan in LESSON_PLANS)
             noun = "lesson plan" if count == 1 else "lesson plans"
             color = EXEMPLAR_GENRE_COLORS.get(genre, "#4B3A7A")
             with column:
-                with card(f"lesson-category-{slug(genre)}"):
+                with card(f"lesson-project-type-{slug(genre)}"):
                     st.markdown(
                         f'<span class="badge" style="background:{color}">{esc(genre)}</span>',
                         unsafe_allow_html=True,
@@ -2288,11 +2383,120 @@ def page_lessons():
                     st.caption(f"{count} {noun}")
                     st.button(
                         f"Browse {genre}",
-                        key=f"open_lesson_category_{slug(genre)}",
-                        type="primary",
-                        on_click=open_lesson_category,
+                        key=f"filter_lesson_project_type_{slug(genre)}",
+                        on_click=set_lesson_project_type_filter,
                         args=(genre,),
                     )
+
+    st.subheader("Explore Projects by Place")
+    st.write(
+        "This feature complements existing lesson plan browsing. Each map marker displays a brief, anonymized "
+        "project example, including its geographical context, project type, learning objectives, and a link to the "
+        "corresponding lesson plan. This feature provides instructors with an additional pathway for discovering "
+        "teaching resources while illustrating how geographical and community contexts can inform multimodal composition."
+    )
+    st.markdown(
+        "- View an interactive map\\n"
+        "- Select a location or region\\n"
+        "- Read a brief project description\\n"
+        "- Identify relevant learning objectives\\n"
+        "- Access the corresponding lesson plan"
+    )
+
+    place_projects = load_place_based_projects()
+    if not place_projects:
+        st.info(
+            "No place-based project examples have been added yet. The map will display anonymized, "
+            "curated examples when location and project details are available."
+        )
+        empty_map = pdk.Deck(
+            layers=[],
+            initial_view_state=pdk.ViewState(latitude=39.5, longitude=-98.35, zoom=3, pitch=0),
+            map_style=None,
+        )
+        st.pydeck_chart(
+            empty_map,
+            key="place_based_project_map_empty",
+            height=420,
+            alt="Interactive map reserved for anonymized place-based multimodal project examples.",
+        )
+    else:
+        usable_projects = []
+        for project in place_projects:
+            try:
+                latitude = float(project["latitude"])
+                longitude = float(project["longitude"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if -90 <= latitude <= 90 and -180 <= longitude <= 180:
+                usable_projects.append({**project, "latitude": latitude, "longitude": longitude})
+
+        if not usable_projects:
+            st.info("Place-based examples are present, but none has valid map coordinates yet.")
+        else:
+            marker_layer_id = "place-based-project-markers"
+            place_layer = pdk.Layer(
+                "ScatterplotLayer",
+                data=usable_projects,
+                id=marker_layer_id,
+                get_position="[longitude, latitude]",
+                get_radius=10000,
+                get_fill_color="[255, 107, 91, 210]",
+                get_line_color="[45, 30, 79, 255]",
+                line_width_min_pixels=1,
+                pickable=True,
+                auto_highlight=True,
+            )
+            center_lat = sum(project["latitude"] for project in usable_projects) / len(usable_projects)
+            center_lon = sum(project["longitude"] for project in usable_projects) / len(usable_projects)
+            place_deck = pdk.Deck(
+                layers=[place_layer],
+                initial_view_state=pdk.ViewState(
+                    latitude=center_lat,
+                    longitude=center_lon,
+                    zoom=3 if len(usable_projects) > 1 else 5,
+                    pitch=0,
+                ),
+                tooltip={"text": "{region}\\n{project_type}"},
+                map_style=None,
+            )
+            selection = st.pydeck_chart(
+                place_deck,
+                on_select="rerun",
+                selection_mode="single-object",
+                key="place_based_project_map",
+                height=480,
+                alt="Interactive map of anonymized place-based multimodal project examples. Select a marker for details.",
+            )
+            selected_objects = (
+                selection.get("selection", {}).get("objects", {}).get(marker_layer_id, [])
+                if selection else []
+            )
+            if selected_objects:
+                selected_id = selected_objects[0].get("id")
+                selected_project = next(
+                    (project for project in usable_projects if project.get("id") == selected_id),
+                    None,
+                )
+                if selected_project:
+                    st.markdown("### Project example")
+                    st.caption(selected_project.get("region", "Location or region not specified"))
+                    st.markdown(f"**Project type:** {esc(selected_project.get('project_type', 'Not specified'))}")
+                    st.write(selected_project.get("description", ""))
+                    objectives = selected_project.get("objectives", [])
+                    if objectives:
+                        st.markdown("**Learning objectives**")
+                        for objective in objectives:
+                            st.markdown(f"- {esc(objective)}")
+                    related_plan = next(
+                        (plan for plan in LESSON_PLANS if plan.get("id") == selected_project.get("lesson_plan_id")),
+                        None,
+                    )
+                    if related_plan:
+                        st.markdown("### Corresponding lesson plan")
+                        render_plan_card(related_plan)
+                    else:
+                        st.info("A corresponding lesson plan has not been linked to this example yet.")
 
 
 def rubric_total(rubric):
