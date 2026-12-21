@@ -2312,8 +2312,29 @@ def load_place_based_projects():
     return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
 
 
+def place_state_or_region(project):
+    """Return the broad location label used by the first place selector."""
+    return str(project.get("state") or project.get("region") or "Other regions")
+
+
+def place_city_or_region(project):
+    """Return the city or more specific region shown within a selected state."""
+    return str(project.get("city") or project.get("region") or place_state_or_region(project))
+
+
+def reset_place_location_choices():
+    """Clear city and project choices when the state or region changes."""
+    st.session_state["place_city_choice"] = "Choose a city or region"
+    st.session_state["place_project_choice"] = "Choose a project example"
+
+
+def reset_place_project_choice():
+    """Clear the project selection when the city or region changes."""
+    st.session_state["place_project_choice"] = "Choose a project example"
+
+
 def select_place_based_project_from_map():
-    """Sync a selected map marker with the location dropdown."""
+    """Sync a selected map marker with the state, city, and project selectors."""
     event = st.session_state.get("place_based_project_map")
     try:
         selection = event.get("selection", {})
@@ -2321,8 +2342,11 @@ def select_place_based_project_from_map():
     except (AttributeError, TypeError):
         objects = []
     if objects:
-        project_id = objects[0].get("id")
+        project = objects[0]
+        project_id = project.get("id")
         if project_id:
+            st.session_state["place_state_choice"] = place_state_or_region(project)
+            st.session_state["place_city_choice"] = place_city_or_region(project)
             st.session_state["place_project_choice"] = str(project_id)
 
 
@@ -2562,22 +2586,72 @@ def page_lessons():
 
     with st.expander("Select a location or region", expanded=False):
         if usable_projects:
-            project_ids = list(project_by_id)
-            selected_id = st.selectbox(
-                "Choose a mapped project location",
-                options=project_ids,
-                index=None,
-                placeholder="Choose a location or region",
-                format_func=lambda project_id: (
-                    f"{project_by_id[project_id].get('region', 'Location not specified')} — "
-                    f"{project_by_id[project_id].get('project_type', 'Project example')}"
-                ),
-                key="place_project_choice",
+            state_options = sorted({place_state_or_region(project) for project in usable_projects})
+            selected_state = st.selectbox(
+                "State or region",
+                options=["Choose a state or region"] + state_options,
+                key="place_state_choice",
+                on_change=reset_place_location_choices,
             )
-            selected_project = project_by_id.get(selected_id) if selected_id else None
+            if selected_state != "Choose a state or region":
+                city_options = sorted({
+                    place_city_or_region(project)
+                    for project in usable_projects
+                    if place_state_or_region(project) == selected_state
+                })
+            else:
+                city_options = []
+
+            selected_city = st.selectbox(
+                "City or region",
+                options=["Choose a city or region"] + city_options,
+                disabled=not city_options,
+                key="place_city_choice",
+                on_change=reset_place_project_choice,
+            )
+            matching_projects = [
+                project for project in usable_projects
+                if selected_state != "Choose a state or region"
+                and selected_city != "Choose a city or region"
+                and place_state_or_region(project) == selected_state
+                and place_city_or_region(project) == selected_city
+            ]
+
+            selected_project = None
+            if len(matching_projects) == 1:
+                selected_project = matching_projects[0]
+            elif len(matching_projects) > 1:
+                project_ids = [str(project["id"]) for project in matching_projects]
+                selected_id = st.selectbox(
+                    "Project example",
+                    options=["Choose a project example"] + project_ids,
+                    key="place_project_choice",
+                    format_func=lambda project_id: (
+                        "Choose a project example"
+                        if project_id == "Choose a project example"
+                        else next(
+                            (
+                                str(project.get("title") or project.get("project_type") or "Project example")
+                                for project in matching_projects
+                                if str(project["id"]) == project_id
+                            ),
+                            "Project example",
+                        )
+                    ),
+                )
+                selected_project = next(
+                    (
+                        project for project in matching_projects
+                        if str(project["id"]) == selected_id
+                    ),
+                    None,
+                )
         else:
             selected_project = None
-            st.caption("Location choices will appear here when approved place-based examples are added.")
+            if place_projects:
+                st.caption("Place-based examples need valid map coordinates before locations can be selected.")
+            else:
+                st.caption("State and city choices will appear here when approved place-based examples are added.")
 
     with st.expander("Read a brief project description", expanded=False):
         if selected_project:
