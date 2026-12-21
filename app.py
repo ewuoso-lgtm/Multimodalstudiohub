@@ -2206,56 +2206,58 @@ def render_plan_card(plan):
 
 def render_compact_plan_result(plan):
     """Show a scannable lesson-plan row with full details revealed on demand."""
-    label = (
-        f'{plan["title"]} · {plan["genre"]} · '
-        f'{plan["level"]} · {plan["duration_min"]} minutes'
-    )
-    with st.expander(label, expanded=False):
+    with st.container(border=True):
+        st.markdown(f'<h3 class="res-title">{esc(plan["title"])}</h3>', unsafe_allow_html=True)
+        st.caption(
+            f'{plan["genre"]} · Level: {plan["level"]} · '
+            f'{plan["duration_min"]} minutes'
+        )
         st.write(plan["description"])
-        st.markdown("**Learning objectives**")
-        for objective in plan.get("objectives", []):
-            st.markdown(f"- {objective}")
-        st.markdown("**Preparation**")
-        st.write(plan.get("prep", ""))
-        st.markdown("**Timeline**")
-        for minutes, activity in plan.get("timeline", []):
-            st.markdown(f"- **{minutes} min:** {activity}")
-        st.markdown("**Materials**")
-        for material in plan.get("materials", []):
-            st.markdown(f"- {material}")
-        st.markdown("**Assessment**")
-        st.write(plan.get("assessment", ""))
+        with st.expander("Full lesson plan"):
+            st.markdown("**Learning objectives**")
+            for objective in plan.get("objectives", []):
+                st.markdown(f"- {objective}")
+            st.markdown("**Preparation**")
+            st.write(plan.get("prep", ""))
+            st.markdown("**Timeline**")
+            for minutes, activity in plan.get("timeline", []):
+                st.markdown(f"- **{minutes} min:** {activity}")
+            st.markdown("**Materials**")
+            for material in plan.get("materials", []):
+                st.markdown(f"- {material}")
+            st.markdown("**Assessment**")
+            st.write(plan.get("assessment", ""))
 
-        if auth.has_instructor_access(auth.current_user()):
-            try:
-                pdf_bytes = lesson_plan_to_pdf(plan)
-                docx_bytes = lesson_plan_to_docx(plan)
-            except ImportError:
-                notice(
-                    "PDF and Word downloads need the fpdf2 and python-docx packages. Add both to requirements.txt.",
-                    "alert",
-                    "alert",
+            if auth.has_instructor_access(auth.current_user()):
+                try:
+                    pdf_bytes = lesson_plan_to_pdf(plan)
+                    docx_bytes = lesson_plan_to_docx(plan)
+                except ImportError:
+                    notice(
+                        "PDF and Word downloads need the fpdf2 and python-docx packages. Add both to requirements.txt.",
+                        "alert",
+                        "alert",
+                    )
+                    return
+                pdf_col, word_col = st.columns(2)
+                pdf_col.download_button(
+                    f'Download {plan["title"]} (PDF)',
+                    data=pdf_bytes,
+                    file_name=f'{plan["id"]}.pdf',
+                    mime="application/pdf",
+                    key=f"catalog_dl_pdf_{plan['id']}",
+                    help="Downloads a print-ready PDF copy",
+                    type="primary",
                 )
-                return
-            pdf_col, word_col = st.columns(2)
-            pdf_col.download_button(
-                f'Download {plan["title"]} (PDF)',
-                data=pdf_bytes,
-                file_name=f'{plan["id"]}.pdf',
-                mime="application/pdf",
-                key=f"catalog_dl_pdf_{plan['id']}",
-                help="Downloads a print-ready PDF copy",
-                type="primary",
-            )
-            word_col.download_button(
-                f'Download {plan["title"]} (Word)',
-                data=docx_bytes,
-                file_name=f'{plan["id"]}.docx',
-                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                key=f"catalog_dl_docx_{plan['id']}",
-                help="Editable in Word or Google Docs",
-                type="primary",
-            )
+                word_col.download_button(
+                    f'Download {plan["title"]} (Word)',
+                    data=docx_bytes,
+                    file_name=f'{plan["id"]}.docx',
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    key=f"catalog_dl_docx_{plan['id']}",
+                    help="Editable in Word or Google Docs",
+                    type="primary",
+                )
 
 
 def lesson_download_message(user):
