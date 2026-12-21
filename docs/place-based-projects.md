@@ -8,7 +8,9 @@ Add an entry only when the project description is anonymized and its place infor
 
 - `id`: unique short identifier.
 - `title`: optional anonymized example title.
-- `state`: U.S. state or broad region used by the first location dropdown.\n- `city`: city or more specific place label used by the second location dropdown.\n- `region`: optional broader community or geographic context shown to visitors.
+- `state`: U.S. state or broad region used by the first location dropdown.
+- `city`: city or more specific place label used by the second location dropdown.
+- `region`: optional broader community or geographic context shown to visitors.
 - `latitude` and `longitude`: coordinates appropriate to the stated geographic scale.
 - `description`: brief anonymized project summary.
 - `project_type`: project format or genre.
@@ -24,7 +26,9 @@ Example record shape (replace all example values with reviewed material before a
   {
     "id": "replace-with-unique-id",
     "title": "Anonymized project example",
-    "state": "Replace with approved state or broad region",\n    "city": "Replace with approved city or area",\n    "region": "Optional broader community context",
+    "state": "Replace with approved state or broad region",
+    "city": "Replace with approved city or area",
+    "region": "Optional broader community context",
     "latitude": 0,
     "longitude": 0,
     "description": "Brief anonymized description of the project and its community context.",

@@ -2587,9 +2587,18 @@ def page_lessons():
     with st.expander("Select a location or region", expanded=False):
         if usable_projects:
             state_options = sorted({place_state_or_region(project) for project in usable_projects})
+            state_counts = {
+                state: sum(place_state_or_region(project) == state for project in usable_projects)
+                for state in state_options
+            }
             selected_state = st.selectbox(
                 "State or region",
                 options=["Choose a state or region"] + state_options,
+                format_func=lambda state: (
+                    state
+                    if state == "Choose a state or region"
+                    else f"{state} · {state_counts[state]} project{'s' if state_counts[state] != 1 else ''}"
+                ),
                 key="place_state_choice",
                 on_change=reset_place_location_choices,
             )
@@ -2601,10 +2610,23 @@ def page_lessons():
                 })
             else:
                 city_options = []
+            city_counts = {
+                city: sum(
+                    place_state_or_region(project) == selected_state
+                    and place_city_or_region(project) == city
+                    for project in usable_projects
+                )
+                for city in city_options
+            }
 
             selected_city = st.selectbox(
                 "City or region",
                 options=["Choose a city or region"] + city_options,
+                format_func=lambda city: (
+                    city
+                    if city == "Choose a city or region"
+                    else f"{city} · {city_counts[city]} project{'s' if city_counts[city] != 1 else ''}"
+                ),
                 disabled=not city_options,
                 key="place_city_choice",
                 on_change=reset_place_project_choice,
