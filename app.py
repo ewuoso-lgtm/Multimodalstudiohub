@@ -2253,6 +2253,20 @@ def load_place_based_projects():
     return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
 
 
+def select_place_based_project_from_map():
+    """Sync a selected map marker with the location dropdown."""
+    event = st.session_state.get("place_based_project_map")
+    try:
+        selection = event.get("selection", {})
+        objects = selection.get("objects", {}).get("place-based-project-markers", [])
+    except (AttributeError, TypeError):
+        objects = []
+    if objects:
+        project_id = objects[0].get("id")
+        if project_id:
+            st.session_state["place_project_choice"] = str(project_id)
+
+
 def page_lessons():
     """Show the lesson plan category list or one selected category."""
     user = auth.current_user()
@@ -2395,44 +2409,38 @@ def page_lessons():
         "corresponding lesson plan. This feature provides instructors with an additional pathway for discovering "
         "teaching resources while illustrating how geographical and community contexts can inform multimodal composition."
     )
-    st.markdown(
-        "- View an interactive map\n"
-        "- Select a location or region\n"
-        "- Read a brief project description\n"
-        "- Identify relevant learning objectives\n"
-        "- Access the corresponding lesson plan"
-    )
 
     place_projects = load_place_based_projects()
-    if not place_projects:
-        st.info(
-            "No place-based project examples have been added yet. The map will display anonymized, "
-            "curated examples when location and project details are available."
-        )
-        empty_map = pdk.Deck(
-            layers=[],
-            initial_view_state=pdk.ViewState(latitude=39.5, longitude=-98.35, zoom=3, pitch=0),
-            map_style=None,
-        )
-        st.pydeck_chart(
-            empty_map,
-            key="place_based_project_map_empty",
-            height=420,
-            alt="Interactive map reserved for anonymized place-based multimodal project examples.",
-        )
-    else:
-        usable_projects = []
-        for project in place_projects:
-            try:
-                latitude = float(project["latitude"])
-                longitude = float(project["longitude"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            if -90 <= latitude <= 90 and -180 <= longitude <= 180:
-                usable_projects.append({**project, "latitude": latitude, "longitude": longitude})
+    usable_projects = []
+    for project in place_projects:
+        try:
+            latitude = float(project["latitude"])
+            longitude = float(project["longitude"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if project.get("id") and -90 <= latitude <= 90 and -180 <= longitude <= 180:
+            usable_projects.append({**project, "latitude": latitude, "longitude": longitude})
 
+    project_by_id = {str(project["id"]): project for project in usable_projects}
+    if not usable_projects:
+        st.info(
+            "No place-based project examples have been added yet. The map and dropdowns will show curated, "
+            "anonymized examples after location and project details are added."
+        )
+
+    with st.expander("View an interactive map", expanded=False):
         if not usable_projects:
-            st.info("Place-based examples are present, but none has valid map coordinates yet.")
+            empty_map = pdk.Deck(
+                layers=[],
+                initial_view_state=pdk.ViewState(latitude=39.5, longitude=-98.35, zoom=3, pitch=0),
+                map_style=None,
+            )
+            st.pydeck_chart(
+                empty_map,
+                key="place_based_project_map_empty",
+                height=420,
+                alt="Interactive map reserved for anonymized place-based multimodal project examples.",
+            )
         else:
             marker_layer_id = "place-based-project-markers"
             place_layer = pdk.Layer(
@@ -2457,46 +2465,65 @@ def page_lessons():
                     zoom=3 if len(usable_projects) > 1 else 5,
                     pitch=0,
                 ),
-                tooltip={"text": "{region}\n{project_type}"},
+                tooltip={"text": "{region}\\n{project_type}"},
                 map_style=None,
             )
-            selection = st.pydeck_chart(
+            st.pydeck_chart(
                 place_deck,
-                on_select="rerun",
+                on_select=select_place_based_project_from_map,
                 selection_mode="single-object",
                 key="place_based_project_map",
                 height=480,
                 alt="Interactive map of anonymized place-based multimodal project examples. Select a marker for details.",
             )
-            selected_objects = (
-                selection.get("selection", {}).get("objects", {}).get(marker_layer_id, [])
-                if selection else []
+
+    with st.expander("Select a location or region", expanded=False):
+        if usable_projects:
+            project_ids = list(project_by_id)
+            selected_id = st.selectbox(
+                "Choose a mapped project location",
+                options=project_ids,
+                index=None,
+                placeholder="Choose a location or region",
+                format_func=lambda project_id: (
+                    f"{project_by_id[project_id].get('region', 'Location not specified')} — "
+                    f"{project_by_id[project_id].get('project_type', 'Project example')}"
+                ),
+                key="place_project_choice",
             )
-            if selected_objects:
-                selected_id = selected_objects[0].get("id")
-                selected_project = next(
-                    (project for project in usable_projects if project.get("id") == selected_id),
-                    None,
-                )
-                if selected_project:
-                    st.markdown("### Project example")
-                    st.caption(selected_project.get("region", "Location or region not specified"))
-                    st.markdown(f"**Project type:** {esc(selected_project.get('project_type', 'Not specified'))}")
-                    st.write(selected_project.get("description", ""))
-                    objectives = selected_project.get("objectives", [])
-                    if objectives:
-                        st.markdown("**Learning objectives**")
-                        for objective in objectives:
-                            st.markdown(f"- {esc(objective)}")
-                    related_plan = next(
-                        (plan for plan in LESSON_PLANS if plan.get("id") == selected_project.get("lesson_plan_id")),
-                        None,
-                    )
-                    if related_plan:
-                        st.markdown("### Corresponding lesson plan")
-                        render_plan_card(related_plan)
-                    else:
-                        st.info("A corresponding lesson plan has not been linked to this example yet.")
+            selected_project = project_by_id.get(selected_id) if selected_id else None
+        else:
+            selected_project = None
+            st.caption("Location choices will appear here when approved place-based examples are added.")
+
+    with st.expander("Read a brief project description", expanded=False):
+        if selected_project:
+            st.caption(selected_project.get("region", "Location or region not specified"))
+            st.markdown(f"**Project type:** {esc(selected_project.get('project_type', 'Not specified'))}")
+            st.write(selected_project.get("description", ""))
+        else:
+            st.caption("Select a location or region to view its anonymized project description.")
+
+    with st.expander("Identify relevant learning objectives", expanded=False):
+        if selected_project and selected_project.get("objectives"):
+            for objective in selected_project["objectives"]:
+                st.markdown(f"- {esc(objective)}")
+        else:
+            st.caption("Learning objectives will appear here after you select a project example.")
+
+    with st.expander("Access the corresponding lesson plan", expanded=False):
+        if selected_project:
+            related_plan = next(
+                (plan for plan in LESSON_PLANS if plan.get("id") == selected_project.get("lesson_plan_id")),
+                None,
+            )
+            if related_plan:
+                st.markdown(f"**{esc(related_plan['title'])}**")
+                render_plan_card(related_plan)
+            else:
+                st.info("A corresponding lesson plan has not been linked to this example yet.")
+        else:
+            st.caption("Select a place-based project example to view its corresponding lesson plan.")
 
 
 def rubric_total(rubric):
