@@ -2238,9 +2238,12 @@ def lesson_plan_modalities(plan):
     return by_genre.get(plan.get("genre"), ["Written"])
 
 
-def set_lesson_project_type_filter(genre):
-    """Apply a project-type filter from the project-based lesson plan section."""
-    st.session_state["lesson_catalog_project_type"] = genre
+def set_lesson_project_type_filter():
+    """Apply the selected project type to the Browse All lesson plan catalog."""
+    selected = st.session_state.get("lesson_project_type_picker")
+    st.session_state["lesson_catalog_project_type"] = (
+        selected if selected in LESSON_GENRES else "All project types"
+    )
 
 
 def load_place_based_projects():
@@ -2381,26 +2384,23 @@ def page_lessons():
     )
     st.caption("Use the catalog above to search by topic and filter by modality, learning objective, or project type.")
     st.markdown("**Explore by project type**")
-    for start in range(0, len(LESSON_GENRES), 3):
-        columns = st.columns(3)
-        for column, genre in zip(columns, LESSON_GENRES[start:start + 3]):
-            count = sum(plan["genre"] == genre for plan in LESSON_PLANS)
-            noun = "lesson plan" if count == 1 else "lesson plans"
-            color = EXEMPLAR_GENRE_COLORS.get(genre, "#4B3A7A")
-            with column:
-                with card(f"lesson-project-type-{slug(genre)}"):
-                    st.markdown(
-                        f'<span class="badge" style="background:{color}">{esc(genre)}</span>',
-                        unsafe_allow_html=True,
-                    )
-                    st.write(LESSON_CATEGORY_DESCRIPTIONS[genre])
-                    st.caption(f"{count} {noun}")
-                    st.button(
-                        f"Browse {genre}",
-                        key=f"filter_lesson_project_type_{slug(genre)}",
-                        on_click=set_lesson_project_type_filter,
-                        args=(genre,),
-                    )
+    selected_project_type = st.selectbox(
+        "Choose a project type to filter the lesson plan catalog",
+        ["Choose a project type"] + LESSON_GENRES,
+        key="lesson_project_type_picker",
+        on_change=set_lesson_project_type_filter,
+    )
+    if selected_project_type != "Choose a project type":
+        count = sum(plan["genre"] == selected_project_type for plan in LESSON_PLANS)
+        noun = "lesson plan" if count == 1 else "lesson plans"
+        color = EXEMPLAR_GENRE_COLORS.get(selected_project_type, "#4B3A7A")
+        with card(f"lesson-project-type-{slug(selected_project_type)}"):
+            st.markdown(
+                f'<span class="badge" style="background:{color}">{esc(selected_project_type)}</span>',
+                unsafe_allow_html=True,
+            )
+            st.write(LESSON_CATEGORY_DESCRIPTIONS[selected_project_type])
+            st.caption(f"{count} matching {noun}; the Browse All catalog above is filtered to this project type.")
 
     st.subheader("Explore Projects by Place")
     st.write(
