@@ -2204,6 +2204,60 @@ def render_plan_card(plan):
         render_related_resources("lesson", plan["genre"], plan["title"])
 
 
+def render_compact_plan_result(plan):
+    """Show a scannable lesson-plan row with full details revealed on demand."""
+    label = (
+        f'{plan["title"]} · {plan["genre"]} · '
+        f'{plan["level"]} · {plan["duration_min"]} minutes'
+    )
+    with st.expander(label, expanded=False):
+        st.write(plan["description"])
+        st.markdown("**Learning objectives**")
+        for objective in plan.get("objectives", []):
+            st.markdown(f"- {objective}")
+        st.markdown("**Preparation**")
+        st.write(plan.get("prep", ""))
+        st.markdown("**Timeline**")
+        for minutes, activity in plan.get("timeline", []):
+            st.markdown(f"- **{minutes} min:** {activity}")
+        st.markdown("**Materials**")
+        for material in plan.get("materials", []):
+            st.markdown(f"- {material}")
+        st.markdown("**Assessment**")
+        st.write(plan.get("assessment", ""))
+
+        if auth.has_instructor_access(auth.current_user()):
+            try:
+                pdf_bytes = lesson_plan_to_pdf(plan)
+                docx_bytes = lesson_plan_to_docx(plan)
+            except ImportError:
+                notice(
+                    "PDF and Word downloads need the fpdf2 and python-docx packages. Add both to requirements.txt.",
+                    "alert",
+                    "alert",
+                )
+                return
+            pdf_col, word_col = st.columns(2)
+            pdf_col.download_button(
+                f'Download {plan["title"]} (PDF)',
+                data=pdf_bytes,
+                file_name=f'{plan["id"]}.pdf',
+                mime="application/pdf",
+                key=f"catalog_dl_pdf_{plan['id']}",
+                help="Downloads a print-ready PDF copy",
+                type="primary",
+            )
+            word_col.download_button(
+                f'Download {plan["title"]} (Word)',
+                data=docx_bytes,
+                file_name=f'{plan["id"]}.docx',
+                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                key=f"catalog_dl_docx_{plan['id']}",
+                help="Editable in Word or Google Docs",
+                type="primary",
+            )
+
+
 def lesson_download_message(user):
     """Explain why lesson plan downloads are locked for this user."""
     if auth.is_instructor(user):
@@ -2370,7 +2424,34 @@ def page_lessons():
 
     st.caption(f"{len(filtered_plans)} lesson plan{'s' if len(filtered_plans) != 1 else ''} match the current filters.")
     if filtered_plans:
-        card_grid(sorted(filtered_plans, key=lambda plan: plan["title"]), render_plan_card)
+        filter_signature = (
+            query,
+            tuple(sorted(chosen_modalities)),
+            tuple(sorted(chosen_objectives)),
+            project_type,
+        )
+        if st.session_state.get("lesson_catalog_filter_signature") != filter_signature:
+            st.session_state["lesson_catalog_filter_signature"] = filter_signature
+            st.session_state["lesson_catalog_visible_count"] = 4
+
+        visible_count = min(
+            len(filtered_plans),
+            max(4, int(st.session_state.get("lesson_catalog_visible_count", 4))),
+        )
+        visible_plans = sorted(filtered_plans, key=lambda plan: plan["title"])[:visible_count]
+        st.caption(f"Showing {len(visible_plans)} of {len(filtered_plans)} matching lesson plans.")
+        for plan in visible_plans:
+            render_compact_plan_result(plan)
+
+        remaining = len(filtered_plans) - len(visible_plans)
+        if remaining:
+            reveal_count = min(4, remaining)
+            if st.button(
+                f"Show {reveal_count} more lesson plan{'s' if reveal_count != 1 else ''}",
+                key="lesson_catalog_show_more",
+            ):
+                st.session_state["lesson_catalog_visible_count"] = len(visible_plans) + reveal_count
+                st.rerun()
     else:
         st.info("No lesson plans match those filters. Try clearing one or more filters.")
 
